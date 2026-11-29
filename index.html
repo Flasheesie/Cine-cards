@@ -2020,13 +2020,8 @@
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <div class="radar-seg-group" id="radar-format-group">
-              <button class="radar-seg-btn active" onclick="setRadarFormatFilter('all', this)">Tous</button>
-              <button class="radar-seg-btn" onclick="setRadarFormatFilter('movie', this)">🎬 Films</button>
-              <button class="radar-seg-btn" onclick="setRadarFormatFilter('tv', this)">📺 Séries</button>
-            </div>
-            <div class="radar-seg-group" id="radar-view-group">
-              <button class="radar-seg-btn active" onclick="setRadarViewMode('calendar', this)">📅 Calendrier</button>
-              <button class="radar-seg-btn" onclick="setRadarViewMode('grid', this)">📋 Grille</button>
+              <button class="radar-seg-btn active" id="btn-radar-fmt-movie" onclick="setRadarFormatFilter('movie', this)">🎬 Films</button>
+              <button class="radar-seg-btn" id="btn-radar-fmt-tv" onclick="setRadarFormatFilter('tv', this)">📺 Séries</button>
             </div>
           </div>
         </div>
@@ -2087,21 +2082,7 @@
           </div>
         </div>
 
-        <!-- VUE GRILLE CHRONOLOGIQUE (PAGE UNIQUE, SANS BARRE DÉFILANTE INTERNE) -->
-        <div id="radar-upcoming-grid-view" style="display:none;">
-          <div id="radar-upcoming-movies-block">
-            <div class="radar-sub-header" style="margin-top:4px;">
-              <h4 class="radar-sub-title" style="color: var(--neon-blue);">🎬 Films <span id="radar-upcoming-movies-count" class="radar-count-pill">0</span></h4>
-            </div>
-            <div id="radar-upcoming-movies-grid" class="radar-grid"></div>
-          </div>
-          <div id="radar-upcoming-series-block" style="margin-top:18px;">
-            <div class="radar-sub-header">
-              <h4 class="radar-sub-title" style="color: var(--neon-pink);">📺 Séries <span id="radar-upcoming-series-count" class="radar-count-pill">0</span></h4>
-            </div>
-            <div id="radar-upcoming-series-grid" class="radar-grid"></div>
-          </div>
-        </div>
+
       </div>
 
       <!-- 3. SUITES DE TES SÉRIES & SAGAS PRÉFÉRÉES -->
@@ -2290,6 +2271,16 @@
     <div class="selector-header"><h2 style="font-family: 'Rajdhani'; color: var(--neon-blue); text-transform: uppercase; margin: 0;">📢 Journal de Bord - Mises à Jour</h2></div>
     <div style="overflow-y: auto; text-align: left; padding: 10px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85);">
       
+      <!-- VERSION 8.10 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-blue); padding-left: 12px;">
+        <h3 style="color: var(--neon-blue); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">📅 v8.10 - Radar 100% Calendrier (Films / Séries)</h3>
+        <p style="margin: 0 0 8px 0; color: #888; font-size: 11px;">Suppression de la vue Grille & sélecteur dédié Films / Séries</p>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li><strong>Calendrier Unique</strong> : Suppression de la vue Grille dans les prochaines sorties pour garder uniquement le Calendrier Géant.</li>
+          <li><strong>Sélecteur Calendrier Films / Séries</strong> : Bascule instantanément entre le calendrier des <strong>🎬 Films</strong> et celui des <strong>📺 Séries</strong>.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.9 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--radar-accent); padding-left: 12px;">
         <h3 style="color: var(--radar-accent); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">📅 v8.9 - Calendrier Géant des Sorties & Section "En Salle / À Rattraper"</h3>
@@ -2532,7 +2523,7 @@
 <script>
   const API_KEY = 'fb195a905bf531daf7eb642dbf16c455'; 
   const OMDB_KEY = 'bb349eee';
-  const CURRENT_CHANGELOG_VERSION = 'v8.9';
+  const CURRENT_CHANGELOG_VERSION = 'v8.10';
 
   // --- INITIALISATION DE LA BASE DE DONNÉES CLOUD (FIREBASE) ---
   const firebaseConfig = {
@@ -5669,8 +5660,7 @@
   };
 
   // --- ZONE 1 (HAUT) : EN SALLE / RÉCEMMENT SORTIS + CALENDRIER GÉANT DES SORTIES ---
-  let currentRadarFormat = 'all'; // 'all' | 'movie' | 'tv'
-  let currentRadarView = 'calendar'; // 'calendar' | 'grid'
+  let currentRadarFormat = 'movie'; // 'movie' | 'tv'
   let radarHideOwned = false;
   let radarRecentCollapsed = false;
   let radarCalYear = new Date().getFullYear();
@@ -5681,6 +5671,12 @@
     currentRadarChannel = channel;
     document.querySelectorAll('#radar-provider-bar .radar-chip-btn').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
+    if (channel === 'cinema' && currentRadarFormat !== 'movie') {
+      currentRadarFormat = 'movie';
+      document.querySelectorAll('#radar-format-group .radar-seg-btn').forEach(b => b.classList.remove('active'));
+      const mBtn = document.getElementById('btn-radar-fmt-movie');
+      if (mBtn) mBtn.classList.add('active');
+    }
     loadRadarChannelReleases(channel, true);
   };
 
@@ -5693,20 +5689,7 @@
     }
   };
 
-  window.setRadarViewMode = function(mode, btnEl) {
-    currentRadarView = mode;
-    document.querySelectorAll('#radar-view-group .radar-seg-btn').forEach(b => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    const calView = document.getElementById('radar-calendar-view');
-    const gridView = document.getElementById('radar-upcoming-grid-view');
-    const calControls = document.getElementById('radar-cal-controls');
-    if (calView) calView.style.display = (mode === 'calendar') ? 'block' : 'none';
-    if (gridView) gridView.style.display = (mode === 'grid') ? 'block' : 'none';
-    if (calControls) calControls.style.display = (mode === 'calendar') ? 'flex' : 'none';
-    if (radarMemoryCache.channels[currentRadarChannel]) {
-      renderRadarAllZones(currentRadarChannel, radarMemoryCache.channels[currentRadarChannel]);
-    }
-  };
+
 
   window.toggleRadarHideOwned = function() {
     radarHideOwned = !radarHideOwned;
@@ -5814,8 +5797,7 @@
     const recentMovies = showMovies ? filterOwnedIfNeeded(allMovies.filter(m => (m.release_date || '') <= todayStr), 'Film').reverse() : [];
     const recentSeries = showSeries ? filterOwnedIfNeeded(allSeries.filter(s => (s.first_air_date || '') <= todayStr), 'Série').reverse() : [];
 
-    const upcomingMovies = showMovies ? allMovies.filter(m => (m.release_date || '') >= todayStr) : [];
-    const upcomingSeries = showSeries ? allSeries.filter(s => (s.first_air_date || '') >= todayStr) : [];
+
 
     // 1. Rendu "En salle & Récemment sortis" (Page unique, aucune scrollbar interne)
     const recentTotalEl = document.getElementById('radar-recent-total-count');
@@ -5834,23 +5816,8 @@
     if (recentMovies.length > 0) renderRadarCardsGrid('radar-recent-movies-grid', recentMovies, false);
     if (recentSeries.length > 0) renderRadarCardsGrid('radar-recent-series-grid', recentSeries, false);
 
-    // 2. Rendu Vue Grille Chronologique (si sélectionnée)
-    const upMoviesBlock = document.getElementById('radar-upcoming-movies-block');
-    const upSeriesBlock = document.getElementById('radar-upcoming-series-block');
-    const upMoviesCount = document.getElementById('radar-upcoming-movies-count');
-    const upSeriesCount = document.getElementById('radar-upcoming-series-count');
-
-    if (upMoviesCount) upMoviesCount.innerText = upcomingMovies.length;
-    if (upSeriesCount) upSeriesCount.innerText = upcomingSeries.length;
-    if (upMoviesBlock) upMoviesBlock.style.display = showMovies ? 'block' : 'none';
-    if (upSeriesBlock) upSeriesBlock.style.display = showSeries ? 'block' : 'none';
-
-    if (currentRadarView === 'grid') {
-      if (showMovies) renderRadarCardsGrid('radar-upcoming-movies-grid', upcomingMovies, false);
-      if (showSeries) renderRadarCardsGrid('radar-upcoming-series-grid', upcomingSeries, false);
-    } else {
-      renderGiantCalendar(dataObj);
-    }
+    // 2. Rendu du Calendrier Géant (Films ou Séries)
+    renderGiantCalendar(dataObj);
   }
 
   function renderGiantCalendar(dataObj) {
