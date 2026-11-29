@@ -320,6 +320,18 @@
     border-color: rgba(255, 215, 0, 0.35);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.35);
   }
+  body.theme-christmas .radar-cal-cell.has-items {
+    border-color: rgba(255, 215, 0, 0.45);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  }
+  body.theme-christmas .radar-cal-cell.is-today {
+    border-color: var(--gold);
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.5);
+  }
+  body.theme-christmas .radar-cal-weekday {
+    color: var(--gold);
+    border-color: rgba(255, 215, 0, 0.25);
+  }
 
   body { 
     background-color: var(--bg-dark); color: var(--text-main); font-family: 'Inter', sans-serif; 
@@ -1122,12 +1134,55 @@
     box-shadow: 0 0 12px rgba(var(--neon-blue-rgb), 0.28);
   }
 
-  /* Sous-sections Films / Séries dans Prochaines Sorties */
+  /* Onglet Radar élargi pour un Calendrier Géant confortable et lisible */
+  #tab-radar {
+    max-width: 1460px;
+  }
+
+  /* Barre de filtres unifiée (Plateformes + Format + Mode Vue) */
+  .radar-toolbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .radar-seg-group {
+    display: inline-flex;
+    background: rgba(0, 0, 0, 0.48);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .radar-seg-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    padding: 6px 13px;
+    border-radius: 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .radar-seg-btn:hover { color: #fff; }
+  .radar-seg-btn.active {
+    background: linear-gradient(90deg, rgba(var(--neon-blue-rgb), 0.28), rgba(var(--neon-pink-rgb), 0.28));
+    color: #fff;
+    box-shadow: 0 0 10px rgba(var(--neon-blue-rgb), 0.3);
+  }
+
+  /* Sous-sections Films / Séries sur une seule et même page (Zéro double barre de scroll) */
   .radar-sub-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 16px 0 12px 0;
+    margin: 18px 0 12px 0;
     padding-bottom: 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
@@ -1150,11 +1205,250 @@
     border-radius: 12px;
     font-family: 'Inter', sans-serif;
   }
-  .radar-scroll-box {
-    max-height: 560px;
-    overflow-y: auto;
-    padding: 6px 8px 10px 2px;
+
+  /* =========================================================================
+     📅 CALENDRIER GÉANT DES SORTIES (AFFICHES LISIBLES & 100% SKINS-READY)
+     ========================================================================= */
+  .radar-cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .radar-cal-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .radar-cal-nav-btn {
+    background: var(--surface-card);
+    border: 1px solid rgba(var(--neon-blue-rgb), 0.4);
+    color: var(--neon-blue);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .radar-cal-nav-btn:hover {
+    background: rgba(var(--neon-blue-rgb), 0.2);
+    box-shadow: 0 0 12px rgba(var(--neon-blue-rgb), 0.4);
+    transform: scale(1.06);
+  }
+  .radar-cal-month-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #fff;
+    min-width: 190px;
+    text-align: center;
+  }
+  .radar-cal-month-pills {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .radar-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .radar-cal-weekday {
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--neon-blue);
+    padding: 6px 0;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .radar-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .radar-cal-cell {
+    background: var(--surface-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 8px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .radar-cal-cell.is-empty-pad {
+    background: transparent;
+    border-color: transparent;
+    min-height: 0;
+    pointer-events: none;
+  }
+  .radar-cal-cell.is-past {
+    opacity: 0.36;
+  }
+  .radar-cal-cell.has-items {
+    min-height: 225px;
+    border-color: rgba(var(--neon-blue-rgb), 0.32);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+  .radar-cal-cell.has-items:hover {
+    border-color: var(--neon-blue);
+    box-shadow: 0 6px 22px rgba(var(--neon-blue-rgb), 0.24);
+  }
+  .radar-cal-cell.is-today {
+    border: 2px solid var(--radar-accent);
+    box-shadow: 0 0 18px rgba(var(--radar-accent-rgb), 0.32);
+  }
+  .radar-cal-day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .radar-cal-day-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .radar-cal-cell.is-today .radar-cal-day-num {
+    color: var(--radar-accent);
+  }
+  .radar-cal-today-tag {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: rgba(var(--radar-accent-rgb), 0.2);
+    color: var(--radar-accent);
+    border: 1px solid var(--radar-accent);
+  }
+  .radar-cal-posters {
+    display: grid;
+    gap: 6px;
+    flex-grow: 1;
+    align-content: start;
+  }
+  .radar-cal-posters.single-poster {
+    grid-template-columns: 1fr;
+  }
+  .radar-cal-posters.multi-poster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .radar-cal-poster-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 9px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--bg-radial-center);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .radar-cal-posters.single-poster .radar-cal-poster-card {
+    max-height: 225px;
+  }
+  .radar-cal-poster-card:hover {
+    transform: scale(1.04);
+    border-color: var(--gold);
+    box-shadow: 0 4px 16px rgba(var(--gold-rgb), 0.4);
+    z-index: 5;
+  }
+  .radar-cal-poster-type {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 10px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .radar-cal-poster-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 16px 5px 4px 5px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 3px #000;
+  }
+  .radar-cal-more-btn {
+    width: 100%;
+    padding: 5px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--neon-pink-rgb), 0.55);
+    background: rgba(var(--neon-pink-rgb), 0.16);
+    color: var(--neon-pink);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .radar-cal-more-btn:hover {
+    background: var(--neon-pink);
+    color: #fff;
+  }
+
+  /* Modale jour complet (quand un jour contient 3+ sorties) */
+  .radar-day-modal {
+    width: 92%;
+    max-width: 960px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, var(--surface-modal) 0%, var(--surface-modal-2) 100%);
+    border: 1px solid rgba(var(--neon-blue-rgb), 0.45);
+    border-radius: 22px;
+    padding: 26px;
+    box-sizing: border-box;
+    box-shadow: 0 0 45px rgba(var(--neon-blue-rgb), 0.25);
+  }
+
+  /* Responsive Calendrier sur petit écran : passe en agenda vertical propre avec grandes affiches */
+  @media (max-width: 960px) {
+    .radar-cal-weekdays { display: none; }
+    .radar-cal-grid {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    .radar-cal-cell.is-empty-pad,
+    .radar-cal-cell:not(.has-items):not(.is-today) {
+      display: none;
+    }
   }
 
   /* Grille épurée des cartes Radar */
@@ -1681,7 +1975,7 @@
       </div>
       <div class="glass-panel" style="margin-top: 30px; text-align: center;">
         <h3 style="color: var(--gold); font-family: 'Rajdhani'; font-size: 28px; margin:0; text-shadow: 0 0 15px var(--gold); letter-spacing: 2px;">🕹️ Arcade Ciné</h3>
-        <p style="font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 0px; margin-bottom:0;">Des mini-jeux générés à partir de ta propre collection !</p>
+        
         <div class="arcade-grid" id="arcade-container">
           <div class="arcade-cabinet" onclick="initMysteryGame()"><div class="arcade-hs" id="hs-mystery" style="border-color:var(--neon-blue); color:var(--neon-blue); background:rgba(var(--neon-blue-rgb),0.1);">🏆 Max: 0</div><span class="arcade-icon">❓</span><h4 class="arcade-title" style="color: var(--neon-blue);">L'Affiche Mystère</h4><p class="arcade-desc">L'affiche est floutée. Sauras-tu retrouver l'œuvre parmi 4 choix ?</p></div>
           <div class="arcade-cabinet" onclick="initChronoGame()" style="border-color: rgba(var(--neon-pink-rgb),0.3);"><div class="arcade-hs" id="hs-chrono" style="border-color:var(--neon-pink); color:var(--neon-pink); background:rgba(var(--neon-pink-rgb),0.1);">🏆 Max: 0</div><span class="arcade-icon">⏳</span><h4 class="arcade-title" style="color: var(--neon-pink);">La Machine Temporelle</h4><p class="arcade-desc">Retrouve l'année exacte de sortie de l'œuvre pour continuer ta série !</p></div>
@@ -1694,7 +1988,7 @@
     <div id="tab-classement" class="tab-content">
       <div style="text-align: center; margin-bottom: 30px;">
         <h2 style="color:var(--gold); font-family:'Rajdhani'; text-transform:uppercase; font-size:36px; text-shadow:0 0 15px var(--gold); margin-bottom: 5px; margin-top:0;">Le Panthéon</h2>
-        <p style="color:rgba(255,255,255,0.7); font-size:14px; margin-top:0;">Compare la taille de ta collection et tes records avec tes amis !</p>
+        
         <button class="btn-sync" onclick="loadGlobalLeaderboard()" style="border-color:var(--neon-blue); color:var(--neon-blue); margin-top:10px;">🔄 Actualiser le classement</button>
       </div>
       <div class="dashboard-grid" id="global-leaderboard-container"></div>
@@ -1702,72 +1996,130 @@
 
     <!-- ONGLET RADAR & SORTIES PERSONNALISÉ -->
     <div id="tab-radar" class="tab-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
-        <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">
           <h2 style="color:var(--radar-accent); font-family:'Rajdhani'; text-transform:uppercase; font-size:32px; text-shadow:0 0 12px rgba(var(--radar-accent-rgb),0.45); margin:0;">📡 Radar & Sorties</h2>
-          <span id="radar-cache-status" style="font-size:11px; color:rgba(255,255,255,0.5);"></span>
+          <span id="radar-cache-status" style="font-size:11px; color:rgba(255,255,255,0.45);"></span>
         </div>
         <button class="btn-sync" onclick="loadRadarData(true)" style="border-color:var(--radar-accent); color:var(--radar-accent); margin:0; padding:8px 18px; font-size:13px;">🔄 Actualiser</button>
       </div>
 
-      <!-- 1. TOUT EN HAUT : LES SORTIES SUR 2+ MOIS (SÉPARÉES EN FILMS & SÉRIES) -->
-      <div class="glass-panel" style="margin-bottom: 24px; padding: 20px 24px;">
-        <h3 class="radar-section-title" style="color: var(--neon-blue); margin-bottom: 12px;">🗓️ Prochaines Sorties (2 Mois à Venir • Ordre Chronologique)</h3>
-        <div class="radar-provider-bar" id="radar-provider-bar">
-          <button class="radar-chip-btn active" onclick="selectRadarChannel('all', this)">🌐 Tout</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('cinema', this)">🎟️ Cinéma</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('1899', this)">🟣 Max (HBO)</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('8', this)">🔴 Netflix</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('337', this)">🔵 Disney+</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('119', this)">💠 Prime Video</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('350', this)">⚫ Apple TV+</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('381', this)">➕ Canal+</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('anime', this)">⛩️ Animés</button>
-        </div>
-
-        <!-- SOUS-SECTION FILMS -->
-        <div id="radar-movies-section">
-          <div class="radar-sub-header">
-            <h4 class="radar-sub-title" style="color: var(--neon-blue);">🎬 Films <span id="radar-movies-count" class="radar-count-pill">0</span></h4>
-            <span style="font-size:11px; color:rgba(255,255,255,0.45);">Clique sur une carte pour ouvrir l'Incubateur</span>
+      <!-- BARRE DE FILTRES GLOBALE (PLATEFORMES + FORMAT + VUE) -->
+      <div class="glass-panel" style="margin-bottom: 24px; padding: 18px 22px;">
+        <div class="radar-toolbar-row">
+          <div class="radar-provider-bar" id="radar-provider-bar" style="margin-bottom:0;">
+            <button class="radar-chip-btn active" onclick="selectRadarChannel('all', this)">🌐 Tout</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('cinema', this)">🎟️ Cinéma</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('1899', this)">🟣 Max (HBO)</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('8', this)">🔴 Netflix</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('337', this)">🔵 Disney+</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('119', this)">💠 Prime Video</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('350', this)">⚫ Apple TV+</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('381', this)">➕ Canal+</button>
+            <button class="radar-chip-btn" onclick="selectRadarChannel('anime', this)">⛩️ Animés</button>
           </div>
-          <div class="radar-scroll-box">
-            <div id="radar-releases-movies-grid" class="radar-grid">
-              <div style="grid-column: 1/-1; text-align:center; color:#888; padding:20px;">Chargement des films...</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <div class="radar-seg-group" id="radar-format-group">
+              <button class="radar-seg-btn active" onclick="setRadarFormatFilter('all', this)">Tous</button>
+              <button class="radar-seg-btn" onclick="setRadarFormatFilter('movie', this)">🎬 Films</button>
+              <button class="radar-seg-btn" onclick="setRadarFormatFilter('tv', this)">📺 Séries</button>
             </div>
-          </div>
-        </div>
-
-        <!-- SOUS-SECTION SÉRIES -->
-        <div id="radar-series-section" style="margin-top: 18px;">
-          <div class="radar-sub-header">
-            <h4 class="radar-sub-title" style="color: var(--neon-pink);">📺 Séries <span id="radar-series-count" class="radar-count-pill">0</span></h4>
-            <span style="font-size:11px; color:rgba(255,255,255,0.45);">Nouvelles séries & saisons programmées</span>
-          </div>
-          <div class="radar-scroll-box">
-            <div id="radar-releases-series-grid" class="radar-grid">
-              <div style="grid-column: 1/-1; text-align:center; color:#888; padding:20px;">Chargement des séries...</div>
+            <div class="radar-seg-group" id="radar-view-group">
+              <button class="radar-seg-btn active" onclick="setRadarViewMode('calendar', this)">📅 Calendrier</button>
+              <button class="radar-seg-btn" onclick="setRadarViewMode('grid', this)">📋 Grille</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 2. AU MILIEU : LES SUITES DE TES SÉRIES & SAGAS PRÉFÉRÉES -->
+      <!-- 1. DÉJÀ SORTIS & EN SALLE ACTUELLEMENT (À RATTRAPER) -->
+      <div class="glass-panel" style="margin-bottom: 24px; padding: 20px 24px;" id="radar-recent-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3 class="radar-section-title" style="color: var(--gold); margin:0;">🔥 En Salle & Récemment Sortis <span id="radar-recent-total-count" class="radar-count-pill">0</span></h3>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="btn-radar-hide-owned" class="radar-chip-btn" onclick="toggleRadarHideOwned()" style="padding:5px 12px; font-size:12px;">👁️ Masquer les vus</button>
+            <button id="btn-radar-toggle-recent" class="radar-chip-btn" onclick="toggleRadarRecentSection()" style="padding:5px 12px; font-size:12px;">▲ Réduire</button>
+          </div>
+        </div>
+        <div id="radar-recent-body">
+          <div id="radar-recent-movies-block">
+            <div class="radar-sub-header" style="margin-top:4px;">
+              <h4 class="radar-sub-title" style="color: var(--neon-blue);">🎬 Films <span id="radar-recent-movies-count" class="radar-count-pill">0</span></h4>
+            </div>
+            <div id="radar-recent-movies-grid" class="radar-grid"></div>
+          </div>
+          <div id="radar-recent-series-block" style="margin-top:16px;">
+            <div class="radar-sub-header">
+              <h4 class="radar-sub-title" style="color: var(--neon-pink);">📺 Séries <span id="radar-recent-series-count" class="radar-count-pill">0</span></h4>
+            </div>
+            <div id="radar-recent-series-grid" class="radar-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CALENDRIER GÉANT DES PROCHAINES SORTIES (OU GRILLE PAGE UNIQUE) -->
+      <div class="glass-panel" style="margin-bottom: 24px; padding: 22px 24px;">
+        <div class="radar-cal-header">
+          <h3 class="radar-section-title" style="color: var(--neon-blue); margin:0;">📅 Calendrier des Prochaines Sorties</h3>
+          <div id="radar-cal-controls" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="radar-cal-month-pills" id="radar-cal-month-pills"></div>
+            <div class="radar-cal-nav">
+              <button class="radar-cal-nav-btn" onclick="shiftRadarCalendarMonth(-1)" title="Mois précédent">◀</button>
+              <div class="radar-cal-month-label" id="radar-cal-month-label">...</div>
+              <button class="radar-cal-nav-btn" onclick="shiftRadarCalendarMonth(1)" title="Mois suivant">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VUE CALENDRIER GÉANT -->
+        <div id="radar-calendar-view">
+          <div class="radar-cal-weekdays">
+            <div class="radar-cal-weekday">Lun</div>
+            <div class="radar-cal-weekday">Mar</div>
+            <div class="radar-cal-weekday">Mer</div>
+            <div class="radar-cal-weekday">Jeu</div>
+            <div class="radar-cal-weekday">Ven</div>
+            <div class="radar-cal-weekday">Sam</div>
+            <div class="radar-cal-weekday">Dim</div>
+          </div>
+          <div id="radar-cal-grid" class="radar-cal-grid">
+            <div style="grid-column:1/-1; text-align:center; color:#888; padding:30px;">Chargement du calendrier...</div>
+          </div>
+        </div>
+
+        <!-- VUE GRILLE CHRONOLOGIQUE (PAGE UNIQUE, SANS BARRE DÉFILANTE INTERNE) -->
+        <div id="radar-upcoming-grid-view" style="display:none;">
+          <div id="radar-upcoming-movies-block">
+            <div class="radar-sub-header" style="margin-top:4px;">
+              <h4 class="radar-sub-title" style="color: var(--neon-blue);">🎬 Films <span id="radar-upcoming-movies-count" class="radar-count-pill">0</span></h4>
+            </div>
+            <div id="radar-upcoming-movies-grid" class="radar-grid"></div>
+          </div>
+          <div id="radar-upcoming-series-block" style="margin-top:18px;">
+            <div class="radar-sub-header">
+              <h4 class="radar-sub-title" style="color: var(--neon-pink);">📺 Séries <span id="radar-upcoming-series-count" class="radar-count-pill">0</span></h4>
+            </div>
+            <div id="radar-upcoming-series-grid" class="radar-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SUITES DE TES SÉRIES & SAGAS PRÉFÉRÉES -->
       <div class="glass-panel" style="margin-bottom: 24px; padding: 20px 24px;">
         <h3 class="radar-section-title" style="color: var(--neon-pink); margin-bottom: 12px;">📺 Suites de tes Séries & Sagas Préférées</h3>
         <div id="radar-sequels-tracker" class="radar-series-row">
-          <div style="color:#888; font-size:13px;">Analyse de tes séries et sagas en cours...</div>
+          <div style="color:#888; font-size:13px;">Chargement...</div>
         </div>
       </div>
 
-      <!-- 3. TOUT EN BAS : 3 FILMS / SÉRIES CONSEILLÉS POUR TOI -->
+      <!-- 4. 3 CONSEILS POUR TOI -->
       <div class="glass-panel" style="padding: 20px 24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
           <h3 class="radar-section-title" style="color: var(--gold); margin:0;">🎯 3 Conseils Pour Toi</h3>
           <span id="radar-taste-summary" style="font-size:11px; color:var(--neon-blue); background:rgba(var(--neon-blue-rgb),0.08); border:1px solid rgba(var(--neon-blue-rgb),0.25); padding:3px 10px; border-radius:12px;"></span>
         </div>
         <div id="radar-foryou-grid" class="radar-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
-          <div style="grid-column: 1/-1; text-align:center; color:#888; padding:20px;">Sélection en cours...</div>
+          <div style="grid-column: 1/-1; text-align:center; color:#888; padding:20px;">Chargement...</div>
         </div>
       </div>
     </div>
@@ -1780,7 +2132,7 @@
             <h2 style="margin:0; color:var(--neon-blue); font-family: 'Rajdhani'; text-transform: uppercase;">✚ Forger une Carte</h2>
             <span style="font-size: 24px; cursor: pointer; transition: 0.3s;" onclick="openSettingsModal()" onmouseover="this.style.transform='rotate(90deg)'" onmouseout="this.style.transform='rotate(0deg)'" title="Paramètres">⚙️</span>
           </div>
-          <p style="font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 20px; margin-top:-10px;">Indique le numéro ou l'année (ou active le mode Ultra-Précis dans ⚙️) pour cibler une œuvre exacte.</p>
+          
           <form id="movieForm">
             <div class="form-group title-search-wrapper" id="title-search-box">
               <label>Titre exact <span id="precision-badge" style="display:none; color:var(--neon-pink); font-size:10px; margin-left:6px;">🎯 MODE ULTRA-PRÉCIS ACTIF</span></label>
@@ -1819,7 +2171,7 @@
       </div>
       <div class="glass-panel" style="width: 100%; box-sizing: border-box; margin-top: 30px; text-align: center; position: relative; z-index: 1;">
         <h2 style="margin-top:0; color:var(--silver); font-family: 'Rajdhani'; text-transform: uppercase;">⚙️ Sauvegarde (Optionnel)</h2>
-        <p style="font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 20px;">Tes données sont sauvées dans le Cloud à chaque action ! Tu peux quand même exporter un JSON par sécurité.</p>
+        
         <button class="btn-sync" style="border-color: var(--gold); color: var(--gold);" onclick="exportData()">💾 Exporter un Backup (.json)</button>
         <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(event)">
         <button class="btn-sync" style="border-color: var(--silver); color: var(--silver); margin-left: 15px;" onclick="document.getElementById('import-file').click()">📂 Importer un Backup</button>
@@ -1832,7 +2184,7 @@
     <div id="tab-collections" class="tab-content">
       <div style="text-align: center; margin-bottom: 30px;"><button class="btn-sync" onclick="syncCollection()" id="sync-btn">🔄 Synchroniser les données</button><div id="sync-status" style="display: none; color: var(--neon-blue); font-family: 'Rajdhani'; font-weight: bold; font-size: 18px;">Synchronisation en cours... 0%</div></div>
       <div class="glass-panel" style="margin-bottom: 30px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;"><div style="flex: 2; min-width: 250px;"><label style="font-size: 12px; color: var(--neon-blue); text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">🔍 Rechercher</label><input type="text" id="search-filter-collections" placeholder="Nom de saga ou de réalisateur..." oninput="debouncedCollectionsSearch()" style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--neon-blue); margin-top: 5px; box-sizing: border-box; font-family: inherit; transition: 0.3s;"></div><div style="flex: 1; min-width: 200px;"><label style="font-size: 12px; color: var(--neon-pink); text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">↕️ Trier par</label><select id="sort-select-collections" onchange="updateCollectionsTab()" style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--neon-pink); margin-top: 5px; box-sizing: border-box; font-family: inherit; cursor: pointer; transition: 0.3s;"><option value="count-desc">Progression (Le plus vu d'abord)</option><option value="percent-desc">Complétion (% le plus élevé)</option><option value="name-asc">Ordre alphabétique (A-Z)</option></select></div></div>
-      <div style="display: flex; gap: 30px; flex-wrap: wrap;"><div class="glass-panel" style="flex: 1; min-width: 300px;"><h2 style="color: var(--neon-blue); font-family: 'Rajdhani'; text-transform: uppercase; margin-top:0;">Sagas & Univers</h2><p style="font-size:12px; color:rgba(255,255,255,0.5); margin-top:-15px;">Clique sur une jauge pour explorer la saga !</p><div id="collections-universes"></div></div><div class="glass-panel" style="flex: 1; min-width: 300px;"><h2 style="color: var(--neon-pink); font-family: 'Rajdhani'; text-transform: uppercase; margin-top:0;">Réalisateurs & Créateurs</h2><p style="font-size:12px; color:rgba(255,255,255,0.5); margin-top:-15px;">Clique sur une jauge pour ouvrir la filmographie !</p><div id="collections-directors"></div></div></div>
+      <div style="display: flex; gap: 30px; flex-wrap: wrap;"><div class="glass-panel" style="flex: 1; min-width: 300px;"><h2 style="color: var(--neon-blue); font-family: 'Rajdhani'; text-transform: uppercase; margin-top:0;">Sagas & Univers</h2><div id="collections-universes"></div></div><div class="glass-panel" style="flex: 1; min-width: 300px;"><h2 style="color: var(--neon-pink); font-family: 'Rajdhani'; text-transform: uppercase; margin-top:0;">Réalisateurs & Créateurs</h2><div id="collections-directors"></div></div></div>
     </div>
 </div>
 
@@ -1842,7 +2194,7 @@
     <div class="wishlist-header">
       <div class="wishlist-title-group">
         <h2>🌟 Liste de Souhaits (<span id="wishlist-modal-count">0</span>)</h2>
-        <div style="font-size: 12px; color: rgba(255,255,255,0.65);">Ajoute tes envies en direct via TMDB, gère ton niveau de Hype en 1 clic instantané et forge tes cartes !</div>
+        
       </div>
       <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
         <div id="wishlist-quick-add-box" style="position: relative; width: 320px; max-width: 75vw;">
@@ -1901,6 +2253,7 @@
 <!-- OVERLAYS SYSTÈME -->
 <div id="card-modal-overlay" class="overlay"><span class="overlay-close" onclick="closeModal()">×</span><div id="modal-content-area"></div></div>
 <div id="radar-incubator-overlay" class="overlay"><span class="overlay-close" onclick="closeRadarIncubator()">×</span><div id="radar-incubator-content" style="width:100%; display:flex; justify-content:center;"></div></div>
+<div id="radar-day-overlay" class="overlay"><span class="overlay-close" onclick="closeRadarDayModal()">×</span><div id="radar-day-content" style="width:100%; display:flex; justify-content:center;"></div></div>
 <div id="podium-selection-overlay" class="overlay">
   <span class="overlay-close" onclick="closePodiumSelector()">×</span>
   <div class="selector-modal">
@@ -1937,6 +2290,17 @@
     <div class="selector-header"><h2 style="font-family: 'Rajdhani'; color: var(--neon-blue); text-transform: uppercase; margin: 0;">📢 Journal de Bord - Mises à Jour</h2></div>
     <div style="overflow-y: auto; text-align: left; padding: 10px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85);">
       
+      <!-- VERSION 8.9 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--radar-accent); padding-left: 12px;">
+        <h3 style="color: var(--radar-accent); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">📅 v8.9 - Calendrier Géant des Sorties & Section "En Salle / À Rattraper"</h3>
+        <p style="margin: 0 0 8px 0; color: #888; font-size: 11px;">Refonte visuelle du Radar, zéro double barre de défilement & interface épurée</p>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li><strong>Calendrier Géant Mensuel</strong> : Visualise toutes les prochaines sorties (2+ mois) dans un grand calendrier interactif avec affiches haute lisibilité, navigation par mois, popup multi-sorties par jour et accès direct à l'Incubateur au clic.</li>
+          <li><strong>Espace "🔥 En salle & Récemment sortis"</strong> : Regroupe au même endroit les films actuellement en salle et les sorties récentes à rattraper, avec option <em>Masquer les vus</em> en un clic.</li>
+          <li><strong>Page Unique & Épurée</strong> : Suppression des doubles barres de défilement internes et des textes explicatifs superflus pour une lecture fluide et 100% compatible avec tous les skins.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.8 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--gold); padding-left: 12px;">
         <h3 style="color: var(--gold); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🎨 v8.8 - Compatibilité Skins 100% Globale & Redesign Noël du Radar</h3>
@@ -2168,7 +2532,7 @@
 <script>
   const API_KEY = 'fb195a905bf531daf7eb642dbf16c455'; 
   const OMDB_KEY = 'bb349eee';
-  const CURRENT_CHANGELOG_VERSION = 'v8.8';
+  const CURRENT_CHANGELOG_VERSION = 'v8.9';
 
   // --- INITIALISATION DE LA BASE DE DONNÉES CLOUD (FIREBASE) ---
   const firebaseConfig = {
@@ -5304,12 +5668,111 @@
     }
   };
 
-  // --- ZONE 1 (HAUT) : CALENDRIER COMPLET DES SORTIES (2+ MOIS, FILMS & SÉRIES SÉPARÉS) ---
+  // --- ZONE 1 (HAUT) : EN SALLE / RÉCEMMENT SORTIS + CALENDRIER GÉANT DES SORTIES ---
+  let currentRadarFormat = 'all'; // 'all' | 'movie' | 'tv'
+  let currentRadarView = 'calendar'; // 'calendar' | 'grid'
+  let radarHideOwned = false;
+  let radarRecentCollapsed = false;
+  let radarCalYear = new Date().getFullYear();
+  let radarCalMonth = new Date().getMonth(); // 0..11
+  let radarDayLookupMap = {};
+
   window.selectRadarChannel = function(channel, btnEl) {
     currentRadarChannel = channel;
     document.querySelectorAll('#radar-provider-bar .radar-chip-btn').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
     loadRadarChannelReleases(channel, true);
+  };
+
+  window.setRadarFormatFilter = function(fmt, btnEl) {
+    currentRadarFormat = fmt;
+    document.querySelectorAll('#radar-format-group .radar-seg-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    if (radarMemoryCache.channels[currentRadarChannel]) {
+      renderRadarAllZones(currentRadarChannel, radarMemoryCache.channels[currentRadarChannel]);
+    }
+  };
+
+  window.setRadarViewMode = function(mode, btnEl) {
+    currentRadarView = mode;
+    document.querySelectorAll('#radar-view-group .radar-seg-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    const calView = document.getElementById('radar-calendar-view');
+    const gridView = document.getElementById('radar-upcoming-grid-view');
+    const calControls = document.getElementById('radar-cal-controls');
+    if (calView) calView.style.display = (mode === 'calendar') ? 'block' : 'none';
+    if (gridView) gridView.style.display = (mode === 'grid') ? 'block' : 'none';
+    if (calControls) calControls.style.display = (mode === 'calendar') ? 'flex' : 'none';
+    if (radarMemoryCache.channels[currentRadarChannel]) {
+      renderRadarAllZones(currentRadarChannel, radarMemoryCache.channels[currentRadarChannel]);
+    }
+  };
+
+  window.toggleRadarHideOwned = function() {
+    radarHideOwned = !radarHideOwned;
+    const btn = document.getElementById('btn-radar-hide-owned');
+    if (btn) {
+      btn.classList.toggle('active', radarHideOwned);
+      btn.innerText = radarHideOwned ? '👁️ Vus masqués' : '👁️ Masquer les vus';
+    }
+    if (radarMemoryCache.channels[currentRadarChannel]) {
+      renderRadarAllZones(currentRadarChannel, radarMemoryCache.channels[currentRadarChannel]);
+    }
+  };
+
+  window.toggleRadarRecentSection = function() {
+    radarRecentCollapsed = !radarRecentCollapsed;
+    const body = document.getElementById('radar-recent-body');
+    const btn = document.getElementById('btn-radar-toggle-recent');
+    if (body) body.style.display = radarRecentCollapsed ? 'none' : 'block';
+    if (btn) btn.innerText = radarRecentCollapsed ? '▼ Afficher' : '▲ Réduire';
+  };
+
+  window.shiftRadarCalendarMonth = function(delta) {
+    const d = new Date(radarCalYear, radarCalMonth + delta, 1);
+    radarCalYear = d.getFullYear();
+    radarCalMonth = d.getMonth();
+    if (radarMemoryCache.channels[currentRadarChannel]) {
+      renderGiantCalendar(radarMemoryCache.channels[currentRadarChannel]);
+    }
+  };
+
+  window.jumpRadarCalendarMonth = function(year, month) {
+    radarCalYear = year;
+    radarCalMonth = month;
+    if (radarMemoryCache.channels[currentRadarChannel]) {
+      renderGiantCalendar(radarMemoryCache.channels[currentRadarChannel]);
+    }
+  };
+
+  window.closeRadarDayModal = function() {
+    const ov = document.getElementById('radar-day-overlay');
+    if (ov) ov.classList.remove('show');
+    setTimeout(() => {
+      const c = document.getElementById('radar-day-content');
+      if (c) c.innerHTML = '';
+    }, 200);
+  };
+
+  document.getElementById('radar-day-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeRadarDayModal();
+  });
+
+  window.openRadarDayModal = function(dateKey) {
+    const items = radarDayLookupMap[dateKey] || [];
+    const ov = document.getElementById('radar-day-overlay');
+    const content = document.getElementById('radar-day-content');
+    if (!ov || !content || items.length === 0) return;
+
+    content.innerHTML = `
+      <div class="radar-day-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
+          <h3 style="margin:0; font-family:'Rajdhani'; font-size:26px; color:var(--neon-blue); text-transform:uppercase; letter-spacing:1.5px;">📅 Sorties du ${formatFrenchDate(dateKey)} (${items.length})</h3>
+        </div>
+        <div id="radar-day-modal-grid" class="radar-grid"></div>
+      </div>`;
+    renderRadarCardsGrid('radar-day-modal-grid', items, false);
+    ov.classList.add('show');
   };
 
   function dedupeAndSortChrono(list, minDate, maxDate) {
@@ -5332,48 +5795,193 @@
     });
   }
 
-  function renderSplitRadarReleases(channel, dataObj) {
-    const moviesSec = document.getElementById('radar-movies-section');
-    const seriesSec = document.getElementById('radar-series-section');
-    const moviesCount = document.getElementById('radar-movies-count');
-    const seriesCount = document.getElementById('radar-series-count');
+  function renderRadarAllZones(channel, dataObj) {
+    const todayStr = new Date().toISOString().split('T')[0];
 
-    if (moviesSec) moviesSec.style.display = 'block';
-    if (seriesSec) seriesSec.style.display = (channel === 'cinema') ? 'none' : 'block';
+    let allMovies = dataObj.movies || [];
+    let allSeries = (channel === 'cinema') ? [] : (dataObj.series || []);
 
-    if (moviesCount) moviesCount.innerText = dataObj.movies.length;
-    if (seriesCount) seriesCount.innerText = dataObj.series.length;
+    // Filtre Format global (Tous / Films / Séries)
+    const showMovies = (currentRadarFormat === 'all' || currentRadarFormat === 'movie');
+    const showSeries = (channel !== 'cinema') && (currentRadarFormat === 'all' || currentRadarFormat === 'tv');
 
-    renderRadarCardsGrid('radar-releases-movies-grid', dataObj.movies, false);
-    if (channel !== 'cinema') {
-      renderRadarCardsGrid('radar-releases-series-grid', dataObj.series, false);
+    // Séparation stricte : déjà sortis / en salle (<= aujourd'hui) VS prochaines sorties (>= aujourd'hui)
+    const filterOwnedIfNeeded = (arr, cardType) => {
+      if (!radarHideOwned) return arr;
+      return arr.filter(x => !isAlreadyOwnedOrWished(x.id, cardType).owned);
+    };
+
+    const recentMovies = showMovies ? filterOwnedIfNeeded(allMovies.filter(m => (m.release_date || '') <= todayStr), 'Film').reverse() : [];
+    const recentSeries = showSeries ? filterOwnedIfNeeded(allSeries.filter(s => (s.first_air_date || '') <= todayStr), 'Série').reverse() : [];
+
+    const upcomingMovies = showMovies ? allMovies.filter(m => (m.release_date || '') >= todayStr) : [];
+    const upcomingSeries = showSeries ? allSeries.filter(s => (s.first_air_date || '') >= todayStr) : [];
+
+    // 1. Rendu "En salle & Récemment sortis" (Page unique, aucune scrollbar interne)
+    const recentTotalEl = document.getElementById('radar-recent-total-count');
+    const recentMoviesBlock = document.getElementById('radar-recent-movies-block');
+    const recentSeriesBlock = document.getElementById('radar-recent-series-block');
+    const recentMoviesCount = document.getElementById('radar-recent-movies-count');
+    const recentSeriesCount = document.getElementById('radar-recent-series-count');
+
+    if (recentTotalEl) recentTotalEl.innerText = recentMovies.length + recentSeries.length;
+    if (recentMoviesCount) recentMoviesCount.innerText = recentMovies.length;
+    if (recentSeriesCount) recentSeriesCount.innerText = recentSeries.length;
+
+    if (recentMoviesBlock) recentMoviesBlock.style.display = (showMovies && recentMovies.length > 0) ? 'block' : 'none';
+    if (recentSeriesBlock) recentSeriesBlock.style.display = (showSeries && recentSeries.length > 0) ? 'block' : 'none';
+
+    if (recentMovies.length > 0) renderRadarCardsGrid('radar-recent-movies-grid', recentMovies, false);
+    if (recentSeries.length > 0) renderRadarCardsGrid('radar-recent-series-grid', recentSeries, false);
+
+    // 2. Rendu Vue Grille Chronologique (si sélectionnée)
+    const upMoviesBlock = document.getElementById('radar-upcoming-movies-block');
+    const upSeriesBlock = document.getElementById('radar-upcoming-series-block');
+    const upMoviesCount = document.getElementById('radar-upcoming-movies-count');
+    const upSeriesCount = document.getElementById('radar-upcoming-series-count');
+
+    if (upMoviesCount) upMoviesCount.innerText = upcomingMovies.length;
+    if (upSeriesCount) upSeriesCount.innerText = upcomingSeries.length;
+    if (upMoviesBlock) upMoviesBlock.style.display = showMovies ? 'block' : 'none';
+    if (upSeriesBlock) upSeriesBlock.style.display = showSeries ? 'block' : 'none';
+
+    if (currentRadarView === 'grid') {
+      if (showMovies) renderRadarCardsGrid('radar-upcoming-movies-grid', upcomingMovies, false);
+      if (showSeries) renderRadarCardsGrid('radar-upcoming-series-grid', upcomingSeries, false);
+    } else {
+      renderGiantCalendar(dataObj);
     }
   }
 
-  async function loadRadarChannelReleases(channel, useCache) {
-    const moviesGrid = document.getElementById('radar-releases-movies-grid');
-    const seriesGrid = document.getElementById('radar-releases-series-grid');
-    const seriesSec = document.getElementById('radar-series-section');
-    if (!moviesGrid || !seriesGrid) return;
+  function renderGiantCalendar(dataObj) {
+    const grid = document.getElementById('radar-cal-grid');
+    const monthLabel = document.getElementById('radar-cal-month-label');
+    const pillsContainer = document.getElementById('radar-cal-month-pills');
+    if (!grid || !monthLabel) return;
 
-    if (seriesSec) seriesSec.style.display = (channel === 'cinema') ? 'none' : 'block';
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+
+    const showMovies = (currentRadarFormat === 'all' || currentRadarFormat === 'movie');
+    const showSeries = (currentRadarChannel !== 'cinema') && (currentRadarFormat === 'all' || currentRadarFormat === 'tv');
+
+    const combined = [
+      ...(showMovies ? (dataObj.movies || []) : []),
+      ...(showSeries ? (dataObj.series || []) : [])
+    ];
+
+    // Indexer toutes les sorties par date YYYY-MM-DD (et compter par mois)
+    const byDate = {};
+    const monthCounts = {};
+    combined.forEach(item => {
+      const d = item.release_date || item.first_air_date || '';
+      if (!d) return;
+      if (!byDate[d]) byDate[d] = [];
+      byDate[d].push(item);
+      const ym = d.slice(0, 7);
+      monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+    });
+
+    // Trier chaque journée par popularité décroissante pour afficher les 2 plus grosses affiches en priorité
+    Object.keys(byDate).forEach(dk => {
+      byDate[dk].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+    });
+    radarDayLookupMap = byDate;
+
+    const monthNamesFull = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const monthNamesShort = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+    monthLabel.innerText = `${monthNamesFull[radarCalMonth]} ${radarCalYear}`;
+
+    // Pilules d'accès rapide sur les 3 mois (mois courant + 2 mois suivants)
+    if (pillsContainer) {
+      let pillsHtml = '';
+      for (let offset = 0; offset < 3; offset++) {
+        const dt = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+        const y = dt.getFullYear();
+        const m = dt.getMonth();
+        const ymKey = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const cnt = monthCounts[ymKey] || 0;
+        const isActive = (y === radarCalYear && m === radarCalMonth);
+        pillsHtml += `<button class="radar-chip-btn ${isActive ? 'active' : ''}" onclick="jumpRadarCalendarMonth(${y}, ${m})" style="padding:5px 11px; font-size:12px;">${monthNamesShort[m]} ${y} <span style="opacity:0.75;">(${cnt})</span></button>`;
+      }
+      pillsContainer.innerHTML = pillsHtml;
+    }
+
+    // Construire la grille mensuelle (Lundi = 0 ... Dimanche = 6)
+    const firstDayOfMonth = new Date(radarCalYear, radarCalMonth, 1);
+    const startPad = (firstDayOfMonth.getDay() + 6) % 7;
+    const daysInMonth = new Date(radarCalYear, radarCalMonth + 1, 0).getDate();
+
+    let cellsHtml = '';
+    for (let p = 0; p < startPad; p++) {
+      cellsHtml += `<div class="radar-cal-cell is-empty-pad"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = `${radarCalYear}-${String(radarCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const dayItems = byDate[dateKey] || [];
+      const isToday = (dateKey === todayStr);
+      const isPast = (dateKey < todayStr);
+      const hasItems = dayItems.length > 0;
+
+      const clsList = ['radar-cal-cell'];
+      if (hasItems) clsList.push('has-items');
+      if (isToday) clsList.push('is-today');
+      else if (isPast) clsList.push('is-past');
+
+      let postersHtml = '';
+      if (hasItems) {
+        const visible = dayItems.slice(0, 2);
+        const extraCount = dayItems.length - visible.length;
+        const layoutCls = visible.length === 1 ? 'single-poster' : 'multi-poster';
+
+        postersHtml = `<div class="radar-cal-posters ${layoutCls}">` +
+          visible.map(item => {
+            const isMovie = item.media_type === 'movie';
+            const title = (item.title || item.name || 'Sans titre').replace(/"/g, '&quot;');
+            const poster = `https://image.tmdb.org/t/p/w342${item.poster_path}`;
+            const ctxEnc = encodeURIComponent(item.defaultLocation || '');
+            return `
+              <div class="radar-cal-poster-card" style="background-image: url('${poster}');" title="${title}" onclick="openRadarIncubator(${item.id}, '${item.media_type}', '${dateKey}', '${ctxEnc}')">
+                <span class="radar-cal-poster-type">${isMovie ? '🎬' : '📺'}</span>
+                <div class="radar-cal-poster-title">${item.title || item.name}</div>
+              </div>`;
+          }).join('') +
+        `</div>`;
+
+        if (extraCount > 0) {
+          postersHtml += `<button class="radar-cal-more-btn" onclick="openRadarDayModal('${dateKey}')">+${extraCount} autre${extraCount > 1 ? 's' : ''}</button>`;
+        }
+      }
+
+      cellsHtml += `
+        <div class="${clsList.join(' ')}">
+          <div class="radar-cal-day-top">
+            <span class="radar-cal-day-num">${day}</span>
+            ${isToday ? '<span class="radar-cal-today-tag">Aujourd'hui</span>' : ''}
+          </div>
+          ${postersHtml}
+        </div>`;
+    }
+
+    grid.innerHTML = cellsHtml;
+  }
+
+  async function loadRadarChannelReleases(channel, useCache) {
+    const calGrid = document.getElementById('radar-cal-grid');
+    if (!calGrid) return;
 
     if (useCache && radarMemoryCache.channels[channel]) {
-      renderSplitRadarReleases(channel, radarMemoryCache.channels[channel]);
+      renderRadarAllZones(channel, radarMemoryCache.channels[channel]);
       return;
     }
 
-    moviesGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--neon-blue); padding:20px;">📡 Scan des sorties Films sur 2 mois...</div>`;
-    if (channel !== 'cinema') {
-      seriesGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--neon-pink); padding:20px;">📡 Scan des sorties Séries sur 2 mois...</div>`;
-    }
+    calGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--neon-blue); padding:30px;">📡 Scan des sorties sur 2+ mois...</div>`;
 
-    // Fenêtre complète : 10 jours passés (sorties toutes récentes) jusqu'à +75 jours (2,5 mois à venir)
-    const pastWindow = new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString().split('T')[0];
-    const futureWindow = new Date(Date.now() + 1000 * 60 * 60 * 24 * 75).toISOString().split('T')[0];
+    // Fenêtre complète : 21 jours passés (en salle / à rattraper) jusqu'à +80 jours (2,5+ mois à venir)
+    const pastWindow = new Date(Date.now() - 1000 * 60 * 60 * 24 * 21).toISOString().split('T')[0];
+    const futureWindow = new Date(Date.now() + 1000 * 60 * 60 * 24 * 80).toISOString().split('T')[0];
 
-    // Mapping des Networks TMDB pour capter les séries originales annoncées (ex: Harry Potter sur HBO/Max)
-    // même avant l'attribution officielle du watch_provider FR !
     const NETWORK_MAP = {
       '1899': '49|3186', // HBO & HBO Max / Max
       '8': '213',        // Netflix
@@ -5396,7 +6004,6 @@
       let seriesRaw = [];
 
       if (channel === 'all') {
-        // Multi-pages en parallèle : Salles FR + Sorties globales populaires + Séries (Networks majeurs & populaires)
         const [mFr1, mFr2, mFr3, mGlob1, tAll1, tAll2, tNet1] = await Promise.all([
           fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=fr-FR&region=FR&release_date.gte=${pastWindow}&release_date.lte=${futureWindow}&with_release_type=2|3&sort_by=popularity.desc&page=1`).then(r => r.json()),
           fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=fr-FR&region=FR&release_date.gte=${pastWindow}&release_date.lte=${futureWindow}&with_release_type=2|3&sort_by=popularity.desc&page=2`).then(r => r.json()),
@@ -5464,9 +6071,9 @@
 
       const channelData = { movies, series };
       radarMemoryCache.channels[channel] = channelData;
-      renderSplitRadarReleases(channel, channelData);
+      renderRadarAllZones(channel, channelData);
     } catch (e) {
-      moviesGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--danger); padding:20px;">Erreur lors du chargement des sorties.</div>`;
+      calGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--danger); padding:20px;">Erreur lors du chargement des sorties.</div>`;
     }
   }
 
