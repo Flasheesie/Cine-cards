@@ -1,3 +1,569 @@
+// --- MOTEUR RADAR DES SORTIES & RECOMMANDATIONS SUR MESURE (ÉPURÉ) ---
+  // =========================================================================
+  let currentRadarChannel = 'cinema';
+  let radarMemoryCache = {
+    timestamp: 0,
+    sequelsItems: null,
+    forYouItems: null,
+    channels: {}
+  };
+  let radarProviderLogoCache = {};
+
+  function formatFrenchDate(dateStr) {
+    if (!dateStr) return 'Date à venir';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const months = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+    const mIdx = parseInt(parts[1], 10) - 1;
+    return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+  }
+
+  function getCountdownBadge(dateStr) {
+    if (!dateStr) return { text: '📅 Prochainement', cls: 'pill-upcoming', diffDays: 999 };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + 'T00:00:00');
+    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return { text: '🔥 Aujourd\'hui !', cls: 'pill-soon', diffDays };
+    if (diffDays > 0 && diffDays <= 7) return { text: `⏳ J-${diffDays}`, cls: 'pill-soon', diffDays };
+    if (diffDays > 7) return { text: `📅 J-${diffDays}`, cls: 'pill-upcoming', diffDays };
+    if (diffDays >= -21) return { text: `🎬 Sorti`, cls: 'pill-out', diffDays };
+    return { text: `📅 ${formatFrenchDate(dateStr)}`, cls: 'pill-out', diffDays };
+  }
+
+  function isAlreadyOwnedOrWished(tmdbId, cardType) {
+    const owned = myMovies.some(m => m.type === cardType && m.tmdbId === tmdbId);
+    const wished = myWishlist.some(w => w.type === cardType && w.tmdbId === tmdbId);
+    return { owned, wished };
+  }
+
+  // Construit le profil de goûts 100% personnel (sans jamais utiliser movie.rating qui est la note publique TMDB)
+  function buildPersonalTasteProfile() {
+    const genreWeights = {};
+    const directorCounts = {};
+    const activeUniverses = new Set();
+    const anchorItems = [];
+
+    ensureValidTop3();
+    ['Film', 'Série'].forEach(type => {
+      (myTop3[type] || []).forEach((token, rankIdx) => {
+        const m = findMovieByPodiumToken(type, token);
+        if (m) {
+          const boost = rankIdx === 0 ? 6 : (rankIdx === 1 ? 4.5 : 3.5);
+          if (m.genre) {
+            m.genre.split('/').forEach(g => {
+              const cleanG = g.trim();
+              if (cleanG) genreWeights[cleanG] = (genreWeights[cleanG] || 0) + boost;
+            });
+          }
+          if (m.tmdbId) {
+            anchorItems.push({ tmdbId: m.tmdbId, mediaType: m.type === 'Film' ? 'movie' : 'tv', title: m.title, reasonLabel: `Dans l'esprit de ton Top #${rankIdx + 1} (${m.title})`, weight: boost });
+          }
+        }
+      });
+    });
+
+    myMovies.forEach(m => {
+      let itemWeight = 1.0;
+      if (m.type === 'Série' && m.seasonsData && m.seasonsData.length > 0) {
+        const prog = getSeriesProgressInfo(m);
+        if (prog.percentage >= 90) itemWeight = 2.4;
+        else if (prog.percentage >= 40) itemWeight = 1.5;
+      }
+
+      if (m.genre) {
+        m.genre.split('/').forEach(g => {
+          const cleanG = g.trim();
+          if (cleanG) genreWeights[cleanG] = (genreWeights[cleanG] || 0) + itemWeight;
+        });
+      }
+
+      if (m.director && m.director !== 'Inconnu') {
+        m.director.split(', ').forEach(d => {
+          const dirName = d.trim();
+          if (dirName) directorCounts[dirName] = (directorCounts[dirName] || 0) + 1;
+        });
+      }
+
+      const searchStr = ((m.universe || '') + ' ' + (m.title || '')).toLowerCase();
+      for (const [uniName, conf] of Object.entries(SUPER_UNIVERSES)) {
+        if (conf.localKeys.some(kw => searchStr.includes(kw))) {
+          activeUniverses.add(uniName);
+        }
+      }
+    });
+
+    myWishlist.forEach(w => {
+      if ((w.hype || 2) === 3) {
+        (w.genres || []).forEach(g => {
+          genreWeights[g] = (genreWeights[g] || 0) + 2.5;
+        });
+        if (w.tmdbId && anchorItems.length < 6) {
+          anchorItems.push({ tmdbId: w.tmdbId, mediaType: w.mediaType || (w.type === 'Film' ? 'movie' : 'tv'), title: w.title, reasonLabel: `Proche de ta Hype 🔥🔥🔥 (${w.title})`, weight: 2.5 });
+        }
+      }
+    });
+
+    if (anchorItems.length < 4) {
+      myMovies.slice(0, 4).forEach(m => {
+        if (m.tmdbId && !anchorItems.some(a => a.tmdbId === m.tmdbId)) {
+          anchorItems.push({ tmdbId: m.tmdbId, mediaType: m.type === 'Film' ? 'movie' : 'tv', title: m.title, reasonLabel: `Proche de "${m.title}"`, weight: 1.5 });
+        }
+      });
+    }
+
+    const topGenres = Object.entries(genreWeights).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    const topDirectors = Object.entries(directorCounts).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+
+    return { genreWeights, topGenres, topDirectors, activeUniverses, anchorItems: anchorItems.slice(0, 4) };
+  }
+
+  async function fetchWatchProvidersFR(mediaType, tmdbId) {
+    const cacheKey = `${mediaType}_${tmdbId}`;
+    if (radarProviderLogoCache[cacheKey]) return radarProviderLogoCache[cacheKey];
+
+    try {
+      const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${tmdbId}/watch/providers?api_key=${API_KEY}`);
+      const data = await res.json();
+      const fr = data.results && data.results.FR;
+      if (!fr) {
+        radarProviderLogoCache[cacheKey] = [];
+        return [];
+      }
+      const providers = fr.flatrate || fr.free || fr.ads || fr.rent || [];
+      const unique = [];
+      const seen = new Set();
+      providers.forEach(p => {
+        if (!seen.has(p.provider_id)) {
+          seen.add(p.provider_id);
+          unique.push({ name: p.provider_name, logo: `https://image.tmdb.org/t/p/w45${p.logo_path}` });
+        }
+      });
+      radarProviderLogoCache[cacheKey] = unique.slice(0, 3);
+      return radarProviderLogoCache[cacheKey];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  window.loadRadarData = async function(forceRefresh = false) {
+    const now = Date.now();
+    const isFresh = !forceRefresh && radarMemoryCache.timestamp && (now - radarMemoryCache.timestamp < 1000 * 60 * 30);
+
+    if (forceRefresh) {
+      radarMemoryCache = { timestamp: 0, sequelsItems: null, forYouItems: null, channels: {} };
+    }
+
+    const statusEl = document.getElementById('radar-cache-status');
+    if (statusEl) {
+      statusEl.innerText = isFresh ? '⚡ Cache actif' : '📡 Synchronisation TMDB...';
+    }
+
+    await Promise.all([
+      loadRadarChannelReleases(currentRadarChannel, isFresh),
+      loadFavoriteSequelsTracker(isFresh),
+      loadThreeRecommendedItems(isFresh)
+    ]);
+
+    radarMemoryCache.timestamp = Date.now();
+    if (statusEl) {
+      const d = new Date();
+      statusEl.innerText = `Mis à jour à ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+  };
+
+  // --- ZONE 1 (HAUT) : CALENDRIER DES SORTIES CINÉMA & STREAMING (FRANCE) ---
+  window.selectRadarChannel = function(channel, btnEl) {
+    currentRadarChannel = channel;
+    document.querySelectorAll('#radar-provider-bar .radar-chip-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    loadRadarChannelReleases(channel, true);
+  };
+
+  async function loadRadarChannelReleases(channel, useCache) {
+    const grid = document.getElementById('radar-releases-grid');
+    if (!grid) return;
+
+    if (useCache && radarMemoryCache.channels[channel]) {
+      renderRadarCardsGrid('radar-releases-grid', radarMemoryCache.channels[channel], false);
+      return;
+    }
+
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--neon-blue); padding:20px;">📡 Chargement des sorties...</div>`;
+
+    const pastWindow = new Date(Date.now() - 1000 * 60 * 60 * 24 * 25).toISOString().split('T')[0];
+    const futureWindow = new Date(Date.now() + 1000 * 60 * 60 * 24 * 90).toISOString().split('T')[0];
+
+    try {
+      let rawItems = [];
+
+      if (channel === 'cinema') {
+        const res = await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=fr-FR&region=FR&with_release_type=2|3&primary_release_date.gte=${pastWindow}&primary_release_date.lte=${futureWindow}&sort_by=popularity.desc`);
+        const data = await res.json();
+        rawItems = (data.results || []).map(x => ({ ...x, media_type: 'movie', defaultLocation: '🎟️ En salle (FR)' }));
+      } else if (channel === 'anime') {
+        const [resTv, resMov] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=fr-FR&with_genres=16&with_original_language=ja&first_air_date.gte=${pastWindow}&first_air_date.lte=${futureWindow}&sort_by=popularity.desc`).then(r => r.json()),
+          fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=fr-FR&region=FR&with_genres=16&with_original_language=ja&primary_release_date.gte=${pastWindow}&primary_release_date.lte=${futureWindow}&sort_by=popularity.desc`).then(r => r.json())
+        ]);
+        const tvL = (resTv.results || []).map(x => ({ ...x, media_type: 'tv', defaultLocation: '⛩️ Animé' }));
+        const movL = (resMov.results || []).map(x => ({ ...x, media_type: 'movie', defaultLocation: '⛩️ Film Animé' }));
+        rawItems = [...movL, ...tvL].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      } else {
+        const provNames = { '8': 'Netflix', '337': 'Disney+', '119': 'Prime Video', '350': 'Apple TV+', '381': 'Canal+' };
+        const pLabel = provNames[channel] || 'Streaming FR';
+        const [resMov, resTv] = await Promise.all([
+          fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=fr-FR&watch_region=FR&with_watch_providers=${channel}&primary_release_date.gte=${pastWindow}&primary_release_date.lte=${futureWindow}&sort_by=primary_release_date.desc`).then(r => r.json()),
+          fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=fr-FR&watch_region=FR&with_watch_providers=${channel}&first_air_date.gte=${pastWindow}&first_air_date.lte=${futureWindow}&sort_by=first_air_date.desc`).then(r => r.json())
+        ]);
+        const movL = (resMov.results || []).map(x => ({ ...x, media_type: 'movie', defaultLocation: `📺 ${pLabel}` }));
+        const tvL = (resTv.results || []).map(x => ({ ...x, media_type: 'tv', defaultLocation: `📺 ${pLabel}` }));
+        rawItems = [...movL, ...tvL].sort((a, b) => {
+          const dA = a.release_date || a.first_air_date || '0000';
+          const dB = b.release_date || b.first_air_date || '0000';
+          return dB.localeCompare(dA);
+        });
+      }
+
+      // 8 sorties max pour garder une interface aérée et lisible
+      const items = rawItems.slice(0, 8);
+
+      await Promise.all(items.map(async item => {
+        item.frProviders = await fetchWatchProvidersFR(item.media_type, item.id);
+      }));
+
+      radarMemoryCache.channels[channel] = items;
+      renderRadarCardsGrid('radar-releases-grid', items, false);
+    } catch (e) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--danger); padding:20px;">Erreur lors du chargement des sorties.</div>`;
+    }
+  }
+
+  // --- ZONE 2 (MILIEU) : SUITES DE TES SÉRIES & SAGAS PRÉFÉRÉES ---
+  async function loadFavoriteSequelsTracker(useCache) {
+    const container = document.getElementById('radar-sequels-tracker');
+    if (!container) return;
+
+    if (useCache && radarMemoryCache.sequelsItems) {
+      renderSequelsTrackerHTML(radarMemoryCache.sequelsItems);
+      return;
+    }
+
+    const taste = buildPersonalTasteProfile();
+    const userSeries = myMovies.filter(m => m.type === 'Série' && m.tmdbId).slice(0, 10);
+
+    if (userSeries.length === 0 && taste.activeUniverses.size === 0) {
+      container.innerHTML = `<div style="color:#888; font-size:13px;">Ajoute des séries ou des films de saga dans ton classeur pour suivre leurs prochaines suites ici !</div>`;
+      return;
+    }
+
+    container.innerHTML = `<div style="color:var(--neon-pink); font-size:13px;">🔎 Recherche des suites de tes séries et sagas...</div>`;
+
+    try {
+      const combinedSequels = [];
+      const seenKeys = new Set();
+
+      // A. Prochains épisodes / saisons de tes séries en cours
+      const seriesResults = await Promise.all(userSeries.map(async s => {
+        try {
+          const r = await fetch(`https://api.themoviedb.org/3/tv/${s.tmdbId}?api_key=${API_KEY}&language=fr-FR`);
+          const data = await r.json();
+          if (data.next_episode_to_air || data.in_production || data.status === 'Returning Series') {
+            return {
+              kind: 'series',
+              tmdbId: s.tmdbId,
+              mediaType: 'tv',
+              title: s.title,
+              poster: s.poster,
+              airDate: data.next_episode_to_air ? data.next_episode_to_air.air_date : '9999-12-31',
+              subText: data.next_episode_to_air
+                ? `Saison ${data.next_episode_to_air.season_number} • Épisode ${data.next_episode_to_air.episode_number}`
+                : 'Nouvelle saison en production',
+              hasExactDate: !!(data.next_episode_to_air && data.next_episode_to_air.air_date),
+              alreadyOwned: true
+            };
+          }
+          return null;
+        } catch (e) { return null; }
+      }));
+
+      seriesResults.filter(Boolean).forEach(item => {
+        const key = `tv_${item.tmdbId}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          combinedSequels.push(item);
+        }
+      });
+
+      // B. Suites de tes sagas préférées (films ou spin-offs à venir que tu n'as pas encore)
+      const todayStr = new Date().toISOString().split('T')[0];
+      const topUniverses = Array.from(taste.activeUniverses).slice(0, 4);
+
+      await Promise.all(topUniverses.map(async uniName => {
+        const conf = SUPER_UNIVERSES[uniName];
+        if (!conf || !conf.ids) return;
+        for (const cid of conf.ids.slice(0, 1)) {
+          try {
+            const cRes = await fetch(`https://api.themoviedb.org/3/collection/${cid}?api_key=${API_KEY}&language=fr-FR`);
+            const cData = await cRes.json();
+            (cData.parts || []).forEach(part => {
+              const relDate = part.release_date || '';
+              if (relDate >= todayStr && !isAlreadyOwnedOrWished(part.id, 'Film').owned) {
+                const key = `movie_${part.id}`;
+                if (!seenKeys.has(key)) {
+                  seenKeys.add(key);
+                  combinedSequels.push({
+                    kind: 'saga',
+                    tmdbId: part.id,
+                    mediaType: 'movie',
+                    title: part.title,
+                    poster: part.poster_path ? `https://image.tmdb.org/t/p/w200${part.poster_path}` : 'https://via.placeholder.com/200x300/0a0a16/ffd700?text=Saga',
+                    airDate: relDate,
+                    subText: `Saga ${uniName}`,
+                    hasExactDate: true,
+                    alreadyOwned: false
+                  });
+                }
+              }
+            });
+          } catch (e) {}
+        }
+      }));
+
+      combinedSequels.sort((a, b) => a.airDate.localeCompare(b.airDate));
+
+      radarMemoryCache.sequelsItems = combinedSequels;
+      renderSequelsTrackerHTML(combinedSequels);
+
+      const hasImminent = combinedSequels.some(u => u.hasExactDate && getCountdownBadge(u.airDate).diffDays <= 7 && getCountdownBadge(u.airDate).diffDays >= 0);
+      const dot = document.getElementById('radar-alert-dot');
+      if (dot) dot.classList.toggle('active', hasImminent);
+    } catch (e) {
+      container.innerHTML = `<div style="color:var(--danger); font-size:13px;">Erreur lors de la vérification des suites.</div>`;
+    }
+  }
+
+  function renderSequelsTrackerHTML(list) {
+    const container = document.getElementById('radar-sequels-tracker');
+    if (!container) return;
+    if (!list || list.length === 0) {
+      container.innerHTML = `<div style="color:#888; font-size:13px;">Aucune nouvelle saison ou suite de saga programmée prochainement.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(s => {
+      let badgeHtml = '';
+      if (s.hasExactDate) {
+        const cd = getCountdownBadge(s.airDate);
+        badgeHtml = `<span style="background:rgba(0,255,115,0.18); border:1px solid var(--success); color:var(--success); padding:2px 7px; border-radius:8px; font-size:10px; font-weight:bold;">${cd.text} • ${formatFrenchDate(s.airDate)}</span>`;
+      } else {
+        badgeHtml = `<span style="background:rgba(255,215,0,0.14); border:1px solid var(--gold); color:var(--gold); padding:2px 7px; border-radius:8px; font-size:10px; font-weight:bold;">🎬 En production</span>`;
+      }
+
+      const wishStatus = isAlreadyOwnedOrWished(s.tmdbId, s.mediaType === 'movie' ? 'Film' : 'Série');
+      const wishBtn = (!s.alreadyOwned && !wishStatus.wished)
+        ? `<button onclick="quickAddRadarToWishlist(${s.tmdbId}, '${s.mediaType}', '${encodeURIComponent(s.subText)}', this)" style="margin-top:6px; background:rgba(255,0,234,0.15); border:1px solid var(--neon-pink); color:var(--neon-pink); border-radius:8px; padding:3px 8px; font-size:10px; font-weight:bold; cursor:pointer;">🌟 + Wishlist</button>`
+        : '';
+
+      return `
+        <div class="radar-series-card ${s.kind === 'saga' ? 'saga-item' : ''}">
+          <img src="${s.poster}" alt="">
+          <div style="min-width:0; flex:1;">
+            <div style="font-family:'Rajdhani'; font-weight:700; font-size:16px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.title}</div>
+            <div style="font-size:11px; color:rgba(255,255,255,0.7); margin:2px 0 5px 0;">${s.subText}</div>
+            ${badgeHtml}
+            <div>${wishBtn}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // --- ZONE 3 (BAS) : 3 FILMS / SÉRIES CONSEILLÉS POUR TOI ---
+  async function loadThreeRecommendedItems(useCache) {
+    const grid = document.getElementById('radar-foryou-grid');
+    const summaryEl = document.getElementById('radar-taste-summary');
+    if (!grid) return;
+
+    const taste = buildPersonalTasteProfile();
+    if (summaryEl) {
+      summaryEl.innerText = taste.topGenres.length > 0
+        ? `Tes genres : ${taste.topGenres.join(' • ')}`
+        : 'Basé sur tes goûts';
+    }
+
+    if (useCache && radarMemoryCache.forYouItems) {
+      renderRadarCardsGrid('radar-foryou-grid', radarMemoryCache.forYouItems, true);
+      return;
+    }
+
+    if (taste.anchorItems.length === 0 && taste.topDirectors.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#888; padding:20px;">Ajoute quelques cartes ou remplis ton Top 3 pour recevoir tes 3 conseils sur mesure !</div>`;
+      return;
+    }
+
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--gold); padding:20px;">🎯 Sélection de 3 pépites selon tes goûts...</div>`;
+
+    try {
+      const candidateMap = new Map();
+
+      // 1. Œuvres de tes réalisateurs favoris que tu n'as pas encore vues
+      for (const dirName of taste.topDirectors) {
+        try {
+          const pRes = await fetch(`https://api.themoviedb.org/3/search/person?api_key=${API_KEY}&query=${encodeURIComponent(dirName)}&language=fr-FR`);
+          const pData = await pRes.json();
+          if (pData.results && pData.results[0]) {
+            const cRes = await fetch(`https://api.themoviedb.org/3/person/${pData.results[0].id}/combined_credits?api_key=${API_KEY}&language=fr-FR`);
+            const cData = await cRes.json();
+            const dirWorks = (cData.crew || []).filter(c => (c.job === 'Director' || c.job === 'Creator') && c.poster_path);
+            dirWorks.slice(0, 3).forEach(item => {
+              const mType = item.media_type || (item.title ? 'movie' : 'tv');
+              const cType = mType === 'movie' ? 'Film' : 'Série';
+              const st = isAlreadyOwnedOrWished(item.id, cType);
+              if (st.owned || st.wished) return;
+              const key = `${mType}_${item.id}`;
+              candidateMap.set(key, {
+                ...item,
+                media_type: mType,
+                personalScore: 96,
+                reason: `🎬 Réalisé par ${dirName}`
+              });
+            });
+          }
+        } catch (e) {}
+      }
+
+      // 2. Recommandations proches de ton Top 3 et de ta Hype Wishlist
+      await Promise.all(taste.anchorItems.map(async anchor => {
+        try {
+          const recRes = await fetch(`https://api.themoviedb.org/3/${anchor.mediaType}/${anchor.tmdbId}/recommendations?api_key=${API_KEY}&language=fr-FR`);
+          const recData = await recRes.json();
+          (recData.results || []).slice(0, 5).forEach((item, idx) => {
+            const mType = item.media_type || anchor.mediaType;
+            const cType = mType === 'movie' ? 'Film' : 'Série';
+            const st = isAlreadyOwnedOrWished(item.id, cType);
+            if (st.owned || st.wished) return;
+
+            const key = `${mType}_${item.id}`;
+            const proximityScore = Math.max(70, Math.round(88 - idx * 3 + anchor.weight * 1.5));
+
+            if (candidateMap.has(key)) {
+              const existing = candidateMap.get(key);
+              existing.personalScore = Math.min(99, existing.personalScore + 4);
+            } else {
+              candidateMap.set(key, {
+                ...item,
+                media_type: mType,
+                personalScore: proximityScore,
+                reason: anchor.reasonLabel
+              });
+            }
+          });
+        } catch (e) {}
+      }));
+
+      // On garde strictement les 3 meilleurs conseils
+      const topThreePicks = Array.from(candidateMap.values())
+        .sort((a, b) => b.personalScore - a.personalScore)
+        .slice(0, 3);
+
+      await Promise.all(topThreePicks.map(async item => {
+        item.frProviders = await fetchWatchProvidersFR(item.media_type, item.id);
+      }));
+
+      radarMemoryCache.forYouItems = topThreePicks;
+      renderRadarCardsGrid('radar-foryou-grid', topThreePicks, true);
+    } catch (e) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--danger); padding:20px;">Erreur lors de la sélection des conseils.</div>`;
+    }
+  }
+
+  function renderRadarCardsGrid(containerId, items, isForYouMode) {
+    const grid = document.getElementById(containerId);
+    if (!grid) return;
+
+    if (!items || items.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#888; padding:20px;">Aucun élément à afficher pour le moment.</div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => {
+      const isMovie = item.media_type === 'movie';
+      const cardType = isMovie ? 'Film' : 'Série';
+      const title = item.title || item.name || 'Sans titre';
+      const releaseDate = item.release_date || item.first_air_date || '';
+      const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x750/0a0a16/00f3ff?text=Affiche';
+      const tmdbPublicScore = (item.vote_average && item.vote_average > 0) ? `★ ${item.vote_average.toFixed(1)}` : '';
+
+      const status = isAlreadyOwnedOrWished(item.id, cardType);
+      const badgeType = isMovie ? `<div class="media-badge badge-film">🎬 Film</div>` : `<div class="media-badge badge-serie">📺 Série</div>`;
+
+      let topPillHtml = '';
+      if (isForYouMode) {
+        topPillHtml = `<div class="radar-countdown-pill pill-affinity">🎯 ${item.personalScore || 88}% Pour Toi</div>`;
+      } else {
+        const cd = getCountdownBadge(releaseDate);
+        topPillHtml = `<div class="radar-countdown-pill ${cd.cls}">${cd.text}</div>`;
+      }
+
+      let whereHtml = '';
+      if (item.frProviders && item.frProviders.length > 0) {
+        whereHtml = item.frProviders.map(p => `<img src="${p.logo}" class="radar-prov-logo" title="Disponible sur ${p.name}" alt="${p.name}">`).join('') +
+          `<span style="font-size:11px; color:rgba(255,255,255,0.75);">${item.frProviders[0].name}</span>`;
+      } else {
+        whereHtml = `<span class="radar-prov-text">${item.defaultLocation || '🎬 Salles / Streaming FR'}</span>`;
+      }
+
+      let btnHtml = '';
+      if (status.owned) {
+        btnHtml = `<button class="btn-radar-wish in-wish" disabled>✔ Déjà dans ta collection</button>`;
+      } else if (status.wished) {
+        btnHtml = `<button class="btn-radar-wish in-wish" disabled>🌟 Dans ta Wishlist</button>`;
+      } else {
+        const safeNote = encodeURIComponent(releaseDate ? `Sortie le ${formatFrenchDate(releaseDate)}` : (item.reason || 'Conseillé sur le Radar'));
+        btnHtml = `<button class="btn-radar-wish" onclick="quickAddRadarToWishlist(${item.id}, '${item.media_type}', '${safeNote}', this)">🌟 + Liste de Souhaits</button>`;
+      }
+
+      return `
+        <div class="radar-card">
+          <div class="radar-poster-box" style="background-image: url('${poster}');">
+            ${topPillHtml}
+            ${badgeType}
+          </div>
+          <div class="radar-card-body">
+            <div>
+              <h4 class="radar-card-title" title="${title.replace(/"/g, '&quot;')}">${title}</h4>
+              <div style="font-size:11px; color:rgba(255,255,255,0.65); margin:3px 0 6px 0;">
+                📅 ${formatFrenchDate(releaseDate)} ${tmdbPublicScore ? `• <span style="color:var(--gold);">${tmdbPublicScore}</span>` : ''}
+              </div>
+              ${item.reason ? `<div class="radar-reason-tag" style="margin-bottom:6px;">${item.reason}</div>` : ''}
+              <div class="radar-providers-row">${whereHtml}</div>
+            </div>
+            <div style="margin-top:6px;">
+              ${btnHtml}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  window.quickAddRadarToWishlist = async function(tmdbId, mediaType, encodedNote, btnEl) {
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerText = '⏳ Ajout...';
+    }
+    await addWishItemFromTmdb(tmdbId, mediaType);
+    const cardType = mediaType === 'movie' ? 'Film' : 'Série';
+    const added = myWishlist.find(w => w.tmdbId === tmdbId && w.type === cardType);
+    if (added && encodedNote) {
+      added.note = decodeURIComponent(encodedNote);
+      saveWishlistFast(false);
+    }
+    if (btnEl) {
+      btnEl.classList.add('in-wish');
+      btnEl.innerText = '🌟 Ajouté !';
+    }
+  };
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -893,7 +1459,7 @@
   input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: rgba(255, 255, 255, 0.2); border-radius: 5px; }
 
   /* =========================================================================
-     📡 RADAR & SORTIES + RECOMMANDATIONS SUR MESURE (BASÉES SUR GOÛTS PERSO)
+     📡 RADAR & SORTIES + RECOMMANDATIONS SUR MESURE (ÉPURÉ)
      ========================================================================= */
   .tab-btn.btn-radar { border-color: #00ff73; color: #00ff73; position: relative; }
   .tab-btn.btn-radar:hover, .tab-btn.btn-radar.active { background: rgba(0, 255, 115, 0.12); box-shadow: 0 0 16px rgba(0, 255, 115, 0.4); }
@@ -914,47 +1480,45 @@
 
   .radar-section-title {
     font-family: 'Rajdhani', sans-serif;
-    font-size: 24px;
+    font-size: 22px;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    margin: 0 0 6px 0;
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
-  .radar-sub {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.62);
-    margin: 0 0 16px 0;
-  }
 
-  /* Tracker de Nouvelles Saisons / Prochains Épisodes */
+  /* Bandeau horizontal compact pour Suites de Séries & Sagas */
   .radar-series-row {
     display: flex;
     gap: 14px;
     overflow-x: auto;
-    padding-bottom: 8px;
+    padding-bottom: 6px;
   }
   .radar-series-card {
-    flex: 0 0 280px;
+    flex: 0 0 285px;
     background: rgba(10, 12, 24, 0.85);
-    border: 1px solid rgba(255, 0, 234, 0.35);
+    border: 1px solid rgba(255, 0, 234, 0.32);
     border-radius: 14px;
-    padding: 12px;
+    padding: 11px;
     display: flex;
     gap: 12px;
     align-items: center;
     transition: 0.2s;
   }
+  .radar-series-card.saga-item {
+    border-color: rgba(255, 215, 0, 0.42);
+  }
   .radar-series-card:hover {
     border-color: var(--neon-pink);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(255, 0, 234, 0.25);
+    box-shadow: 0 6px 18px rgba(255, 0, 234, 0.22);
   }
   .radar-series-card img {
-    width: 54px;
-    height: 80px;
+    width: 52px;
+    height: 76px;
     object-fit: cover;
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -964,26 +1528,26 @@
   /* Filtres Plateformes & Cinéma */
   .radar-provider-bar {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .radar-chip-btn {
-    background: rgba(0, 0, 0, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: #ddd;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 20px;
     font-family: 'Rajdhani', sans-serif;
     font-weight: 700;
     font-size: 13px;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     cursor: pointer;
     transition: 0.2s;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .radar-chip-btn:hover {
     border-color: var(--neon-blue);
@@ -993,40 +1557,36 @@
     background: linear-gradient(90deg, rgba(0, 243, 255, 0.22), rgba(255, 0, 234, 0.22));
     border-color: var(--neon-blue);
     color: var(--neon-blue);
-    box-shadow: 0 0 14px rgba(0, 243, 255, 0.3);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.28);
   }
 
-  /* Grille des cartes Radar (Sorties + Pour Toi) */
+  /* Grille épurée des cartes Radar */
   .radar-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
     align-content: start;
     align-items: start;
-    gap: 18px;
+    gap: 16px;
   }
   .radar-card {
-    background: rgba(14, 15, 28, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 16px;
+    background: rgba(14, 15, 28, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     position: relative;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
   }
   .radar-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     border-color: var(--neon-blue);
-    box-shadow: 0 10px 28px rgba(0, 243, 255, 0.25);
-  }
-  .radar-card.saga-match {
-    border-color: rgba(255, 215, 0, 0.55);
-    box-shadow: 0 6px 22px rgba(255, 215, 0, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 243, 255, 0.22);
   }
   .radar-poster-box {
     position: relative;
-    height: 255px;
+    height: 235px;
     width: 100%;
     background-size: cover;
     background-position: center;
@@ -1034,26 +1594,26 @@
   }
   .radar-countdown-pill {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    padding: 4px 10px;
-    border-radius: 12px;
+    top: 8px;
+    left: 8px;
+    padding: 3px 9px;
+    border-radius: 10px;
     font-family: 'Rajdhani', sans-serif;
     font-weight: 700;
     font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
     backdrop-filter: blur(8px);
     z-index: 5;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
   }
-  .pill-soon { background: rgba(0, 255, 115, 0.88); color: #000; }
-  .pill-upcoming { background: rgba(0, 243, 255, 0.85); color: #000; }
+  .pill-soon { background: rgba(0, 255, 115, 0.9); color: #000; }
+  .pill-upcoming { background: rgba(0, 243, 255, 0.88); color: #000; }
   .pill-out { background: rgba(255, 215, 0, 0.9); color: #000; }
   .pill-affinity { background: linear-gradient(90deg, #ff00ea, #00f3ff); color: #fff; }
 
   .radar-card-body {
-    padding: 12px 14px;
+    padding: 11px 12px;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
@@ -1062,76 +1622,67 @@
   }
   .radar-card-title {
     font-family: 'Rajdhani', sans-serif;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
     color: #fff;
     margin: 0;
     line-height: 1.15;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   .radar-reason-tag {
     display: inline-block;
-    background: rgba(255, 215, 0, 0.12);
-    border: 1px solid rgba(255, 215, 0, 0.4);
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.35);
     color: var(--gold);
     font-size: 10.5px;
     font-weight: 600;
     padding: 3px 8px;
     border-radius: 8px;
-    line-height: 1.3;
+    line-height: 1.25;
   }
   .radar-providers-row {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    min-height: 26px;
+    min-height: 24px;
   }
   .radar-prov-logo {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 6px;
     object-fit: cover;
     border: 1px solid rgba(255, 255, 255, 0.25);
   }
   .radar-prov-text {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.72);
     background: rgba(255, 255, 255, 0.06);
-    padding: 3px 8px;
+    padding: 2px 8px;
     border-radius: 8px;
-  }
-  .radar-synopsis-short {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.65);
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .btn-radar-wish {
     width: 100%;
-    padding: 8px 10px;
-    border-radius: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
     border: 1px solid var(--neon-pink);
-    background: rgba(255, 0, 234, 0.15);
+    background: rgba(255, 0, 234, 0.14);
     color: var(--neon-pink);
     font-family: 'Rajdhani', sans-serif;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12.5px;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     cursor: pointer;
     transition: 0.2s;
   }
   .btn-radar-wish:hover:not(:disabled) {
     background: var(--neon-pink);
     color: #fff;
-    box-shadow: 0 0 14px rgba(255, 0, 234, 0.5);
+    box-shadow: 0 0 12px rgba(255, 0, 234, 0.45);
   }
   .btn-radar-wish.in-wish {
     border-color: var(--success);
@@ -1270,51 +1821,47 @@
 
     <!-- ONGLET RADAR & SORTIES PERSONNALISÉ -->
     <div id="tab-radar" class="tab-content">
-      <div style="text-align: center; margin-bottom: 28px;">
-        <h2 style="color:#00ff73; font-family:'Rajdhani'; text-transform:uppercase; font-size:36px; text-shadow:0 0 15px rgba(0,255,115,0.6); margin:0 0 6px 0;">📡 Radar des Sorties & Recommandations</h2>
-        <p style="color:rgba(255,255,255,0.72); font-size:14px; margin:0 0 12px 0;">Découvre quand et où sortent les nouveautés en France, et ce qui correspond à tes vrais goûts (Podiums, Sagas, Réalisateurs & Hype).</p>
-        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; align-items:center;">
-          <button class="btn-sync" onclick="loadRadarData(true)" style="border-color:#00ff73; color:#00ff73; margin:0; padding:10px 22px; font-size:14px;">🔄 Actualiser le Radar</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+        <div>
+          <h2 style="color:#00ff73; font-family:'Rajdhani'; text-transform:uppercase; font-size:32px; text-shadow:0 0 12px rgba(0,255,115,0.45); margin:0;">📡 Radar & Sorties</h2>
           <span id="radar-cache-status" style="font-size:11px; color:rgba(255,255,255,0.5);"></span>
         </div>
+        <button class="btn-sync" onclick="loadRadarData(true)" style="border-color:#00ff73; color:#00ff73; margin:0; padding:8px 18px; font-size:13px;">🔄 Actualiser</button>
       </div>
 
-      <!-- ZONE 1 : SUIVI DES PROCHAINES SAISONS / ÉPISODES DE TES SÉRIES -->
-      <div class="glass-panel" style="margin-bottom: 28px; padding: 22px 25px;">
-        <h3 class="radar-section-title" style="color: var(--neon-pink);">📺 Suivi de tes Séries en Cours</h3>
-        <p class="radar-sub">Vérification automatique sur TMDB des prochains épisodes et nouvelles saisons annoncées pour les séries de ton classeur.</p>
-        <div id="radar-series-tracker" class="radar-series-row">
-          <div style="color:#888; font-size:13px;">Clique sur l'onglet Radar pour analyser tes séries...</div>
-        </div>
-      </div>
-
-      <!-- ZONE 2 : RECOMMANDATIONS "POUR TOI" (BASÉES SUR TES GOÛTS UNIQUEMENT) -->
-      <div class="glass-panel" style="margin-bottom: 28px; padding: 22px 25px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
-          <h3 class="radar-section-title" style="color: var(--gold); margin:0;">🎯 Sélectionné Pour Toi (Basé sur ton ADN Ciné)</h3>
-          <span id="radar-taste-summary" style="font-size:11px; color:var(--neon-blue); background:rgba(0,243,255,0.1); border:1px solid rgba(0,243,255,0.3); padding:4px 10px; border-radius:12px;"></span>
-        </div>
-        <p class="radar-sub">Calculé uniquement à partir de ton <strong>Top 3</strong>, tes <strong>Sagas</strong>, tes <strong>Réalisateurs favoris</strong>, tes <strong>Séries terminées</strong> et ta <strong>Hype Wishlist</strong> (hors notes publiques TMDB).</p>
-        <div id="radar-foryou-grid" class="radar-grid">
-          <div style="grid-column: 1/-1; text-align:center; color:#888; padding:25px;">Analyse de tes préférences en cours...</div>
-        </div>
-      </div>
-
-      <!-- ZONE 3 : CALENDRIER DES SORTIES CINÉMA & STREAMING (FRANCE) -->
-      <div class="glass-panel" style="padding: 22px 25px;">
-        <h3 class="radar-section-title" style="color: var(--neon-blue);">🗓️ Calendrier des Sorties (Cinéma & Plateformes FR)</h3>
-        <p class="radar-sub">Filtre par salle de cinéma ou plateforme de streaming en France pour voir la date de sortie exacte et où regarder chaque nouveauté.</p>
+      <!-- 1. TOUT EN HAUT : LES SORTIES (CINÉMA & PLATEFORMES FR) -->
+      <div class="glass-panel" style="margin-bottom: 24px; padding: 20px 24px;">
+        <h3 class="radar-section-title" style="color: var(--neon-blue); margin-bottom: 12px;">🗓️ Prochaines Sorties (Cinéma & Plateformes FR)</h3>
         <div class="radar-provider-bar" id="radar-provider-bar">
-          <button class="radar-chip-btn active" onclick="selectRadarChannel('cinema', this)">🎟️ Cinéma (Salles FR)</button>
+          <button class="radar-chip-btn active" onclick="selectRadarChannel('cinema', this)">🎟️ Cinéma</button>
           <button class="radar-chip-btn" onclick="selectRadarChannel('8', this)">🔴 Netflix</button>
           <button class="radar-chip-btn" onclick="selectRadarChannel('337', this)">🔵 Disney+</button>
           <button class="radar-chip-btn" onclick="selectRadarChannel('119', this)">💠 Prime Video</button>
           <button class="radar-chip-btn" onclick="selectRadarChannel('350', this)">⚫ Apple TV+</button>
           <button class="radar-chip-btn" onclick="selectRadarChannel('381', this)">➕ Canal+</button>
-          <button class="radar-chip-btn" onclick="selectRadarChannel('anime', this)">⛩️ Animés (Japon)</button>
+          <button class="radar-chip-btn" onclick="selectRadarChannel('anime', this)">⛩️ Animés</button>
         </div>
         <div id="radar-releases-grid" class="radar-grid">
-          <div style="grid-column: 1/-1; text-align:center; color:#888; padding:25px;">Chargement du calendrier des sorties...</div>
+          <div style="grid-column: 1/-1; text-align:center; color:#888; padding:20px;">Chargement des sorties...</div>
+        </div>
+      </div>
+
+      <!-- 2. AU MILIEU : LES SUITES DE TES SÉRIES & SAGAS PRÉFÉRÉES -->
+      <div class="glass-panel" style="margin-bottom: 24px; padding: 20px 24px;">
+        <h3 class="radar-section-title" style="color: var(--neon-pink); margin-bottom: 12px;">📺 Suites de tes Séries & Sagas Préférées</h3>
+        <div id="radar-sequels-tracker" class="radar-series-row">
+          <div style="color:#888; font-size:13px;">Analyse de tes séries et sagas en cours...</div>
+        </div>
+      </div>
+
+      <!-- 3. TOUT EN BAS : 3 FILMS / SÉRIES CONSEILLÉS POUR TOI -->
+      <div class="glass-panel" style="padding: 20px 24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <h3 class="radar-section-title" style="color: var(--gold); margin:0;">🎯 3 Conseils Pour Toi</h3>
+          <span id="radar-taste-summary" style="font-size:11px; color:var(--neon-blue); background:rgba(0,243,255,0.08); border:1px solid rgba(0,243,255,0.25); padding:3px 10px; border-radius:12px;"></span>
+        </div>
+        <div id="radar-foryou-grid" class="radar-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+          <div style="grid-column: 1/-1; text-align:center; color:#888; padding:20px;">Sélection en cours...</div>
         </div>
       </div>
     </div>
