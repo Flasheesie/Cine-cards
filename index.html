@@ -929,7 +929,7 @@
     display: flex;
     gap: 14px;
     overflow-x: auto;
-    padding-bottom: 6px;
+    padding: 6px 4px 10px 4px;
   }
   .radar-series-card {
     flex: 0 0 285px;
@@ -941,6 +941,7 @@
     gap: 12px;
     align-items: center;
     transition: 0.2s;
+    cursor: pointer;
   }
   .radar-series-card.saga-item {
     border-color: rgba(255, 215, 0, 0.42);
@@ -1012,6 +1013,7 @@
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     position: relative;
     box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
   }
   .radar-card:hover {
     transform: translateY(-4px);
@@ -1123,6 +1125,289 @@
     background: rgba(0, 255, 115, 0.12);
     color: var(--success);
     cursor: default;
+  }
+
+  /* =========================================================================
+     🧬 POPUP INCUBATEUR DE SORTIE (INFOS À GAUCHE + CARTE EN INCUBATION À DROITE)
+     ========================================================================= */
+  .incubator-modal {
+    width: 94%;
+    max-width: 920px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, rgba(10, 12, 24, 0.94) 0%, rgba(18, 10, 30, 0.94) 100%);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    border-radius: 24px;
+    padding: 30px;
+    box-sizing: border-box;
+    box-shadow: 0 0 50px rgba(0, 243, 255, 0.2), inset 0 0 30px rgba(255, 0, 234, 0.08);
+    position: relative;
+  }
+  .incubator-modal.state-released {
+    border-color: rgba(0, 255, 115, 0.55);
+    box-shadow: 0 0 55px rgba(0, 255, 115, 0.22), inset 0 0 30px rgba(255, 215, 0, 0.08);
+  }
+  .incubator-layout {
+    display: flex;
+    gap: 34px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .incubator-info-col {
+    flex: 1.25;
+    text-align: left;
+    min-width: 0;
+  }
+  .incubator-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .incubator-status-pill.charging {
+    background: rgba(0, 243, 255, 0.14);
+    border: 1px solid var(--neon-blue);
+    color: var(--neon-blue);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
+  }
+  .incubator-status-pill.released {
+    background: rgba(0, 255, 115, 0.15);
+    border: 1px solid var(--success);
+    color: var(--success);
+    box-shadow: 0 0 14px rgba(0, 255, 115, 0.3);
+  }
+  .incubator-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 10px 0;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .incubator-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 16px 0;
+  }
+  .incubator-meta-chip {
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+  .incubator-meta-label {
+    font-size: 10px;
+    color: var(--neon-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .incubator-meta-val {
+    font-size: 13px;
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .incubator-synopsis {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0 0 18px 0;
+    max-height: 115px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+  .incubator-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* COLONNE DROITE : CHAMBRE D'INCUBATION SCI-FI */
+  .incubator-chamber-col {
+    flex: 0.9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .incubator-pod {
+    position: relative;
+    width: 268px;
+    padding: 18px 18px 16px 18px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(0, 243, 255, 0.1) 0%, rgba(8, 12, 24, 0.92) 30%, rgba(8, 12, 24, 0.95) 75%, rgba(0, 243, 255, 0.14) 100%);
+    border: 2px solid rgba(0, 243, 255, 0.48);
+    box-shadow:
+      0 0 32px rgba(0, 243, 255, 0.22),
+      inset 0 0 24px rgba(0, 243, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+  .incubator-pod::before,
+  .incubator-pod::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    height: 5px;
+    border-radius: 4px;
+    background: var(--neon-blue);
+    box-shadow: 0 0 14px var(--neon-blue);
+  }
+  .incubator-pod::before { top: 0; }
+  .incubator-pod::after { bottom: 0; }
+
+  .incubator-pod.released {
+    background: linear-gradient(180deg, rgba(0, 255, 115, 0.12) 0%, rgba(10, 20, 16, 0.92) 30%, rgba(10, 20, 16, 0.95) 75%, rgba(255, 215, 0, 0.14) 100%);
+    border-color: rgba(0, 255, 115, 0.72);
+    box-shadow:
+      0 0 38px rgba(0, 255, 115, 0.28),
+      inset 0 0 26px rgba(255, 215, 0, 0.15);
+  }
+  .incubator-pod.released::before,
+  .incubator-pod.released::after {
+    background: var(--success);
+    box-shadow: 0 0 16px var(--success);
+  }
+
+  /* Vitre de la capsule + Carte en lévitation */
+  .incubator-glass {
+    position: relative;
+    width: 220px;
+    height: 325px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #060812;
+  }
+  .incubator-card-img {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease, filter 0.5s ease;
+  }
+  .incubator-pod.charging .incubator-card-img {
+    filter: saturate(0.55) brightness(0.75) contrast(1.08);
+    animation: podFloatCharge 4s ease-in-out infinite;
+  }
+  .incubator-pod.released .incubator-card-img {
+    filter: saturate(1.08) brightness(1.04);
+    animation: podFloatReady 3.2s ease-in-out infinite;
+  }
+  @keyframes podFloatCharge {
+    0%, 100% { transform: scale(1.01) translateY(0px); }
+    50% { transform: scale(1.03) translateY(-4px); }
+  }
+  @keyframes podFloatReady {
+    0%, 100% { transform: scale(1.01) translateY(0px); filter: saturate(1.08) brightness(1.02); }
+    50% { transform: scale(1.04) translateY(-6px); filter: saturate(1.16) brightness(1.09); }
+  }
+
+  /* Faisceau laser de scan (actif uniquement en mode En Incubation) */
+  .incubator-laser {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #00f3ff, #ffffff, #00f3ff, transparent);
+    box-shadow: 0 0 14px #00f3ff, 0 0 28px #00f3ff;
+    z-index: 6;
+    animation: laserScan 2.6s ease-in-out infinite;
+  }
+  .incubator-pod.charging .incubator-laser { display: block; }
+  @keyframes laserScan {
+    0% { top: 4%; opacity: 0.7; }
+    50% { top: 94%; opacity: 1; }
+    100% { top: 4%; opacity: 0.7; }
+  }
+
+  /* Voile d'énergie / bulles montantes dans la capsule */
+  .incubator-bubbles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    overflow: hidden;
+  }
+  .inc-bubble {
+    position: absolute;
+    bottom: -14px;
+    border-radius: 50%;
+    background: rgba(0, 243, 255, 0.55);
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.8);
+    animation: bubbleRise linear infinite;
+  }
+  .incubator-pod.released .inc-bubble {
+    background: rgba(255, 215, 0, 0.75);
+    box-shadow: 0 0 10px rgba(0, 255, 115, 0.9);
+  }
+  @keyframes bubbleRise {
+    0% { transform: translateY(0) scale(0.7); opacity: 0; }
+    20% { opacity: 0.85; }
+    100% { transform: translateY(-340px) scale(1.15); opacity: 0; }
+  }
+
+  /* Barre de charge sous la capsule */
+  .incubator-charge-footer {
+    width: 100%;
+    margin-top: 13px;
+  }
+  .incubator-charge-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    color: var(--neon-blue);
+  }
+  .incubator-pod.released .incubator-charge-header { color: var(--success); }
+  .incubator-charge-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .incubator-charge-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #00f3ff, #ff00ea);
+    box-shadow: 0 0 12px #00f3ff;
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .incubator-pod.released .incubator-charge-fill {
+    background: linear-gradient(90deg, #00ff73, #ffd700);
+    box-shadow: 0 0 14px #00ff73;
+  }
+
+  @media (max-width: 820px) {
+    .incubator-layout { flex-direction: column-reverse; gap: 22px; }
+    .incubator-info-col { width: 100%; text-align: center; }
+    .incubator-actions { justify-content: center; }
+    .incubator-meta-grid { grid-template-columns: 1fr; text-align: left; }
   }
 
   @media (max-width: 1100px) {
@@ -1428,6 +1713,7 @@
 
 <!-- OVERLAYS SYSTÈME -->
 <div id="card-modal-overlay" class="overlay"><span class="overlay-close" onclick="closeModal()">×</span><div id="modal-content-area"></div></div>
+<div id="radar-incubator-overlay" class="overlay"><span class="overlay-close" onclick="closeRadarIncubator()">×</span><div id="radar-incubator-content" style="width:100%; display:flex; justify-content:center;"></div></div>
 <div id="podium-selection-overlay" class="overlay">
   <span class="overlay-close" onclick="closePodiumSelector()">×</span>
   <div class="selector-modal">
@@ -4989,11 +5275,14 @@
 
       const wishStatus = isAlreadyOwnedOrWished(s.tmdbId, s.mediaType === 'movie' ? 'Film' : 'Série');
       const wishBtn = (!s.alreadyOwned && !wishStatus.wished)
-        ? `<button onclick="quickAddRadarToWishlist(${s.tmdbId}, '${s.mediaType}', '${encodeURIComponent(s.subText)}', this)" style="margin-top:6px; background:rgba(255,0,234,0.15); border:1px solid var(--neon-pink); color:var(--neon-pink); border-radius:8px; padding:3px 8px; font-size:10px; font-weight:bold; cursor:pointer;">🌟 + Wishlist</button>`
+        ? `<button onclick="event.stopPropagation(); quickAddRadarToWishlist(${s.tmdbId}, '${s.mediaType}', '${encodeURIComponent(s.subText)}', this)" style="margin-top:6px; background:rgba(255,0,234,0.15); border:1px solid var(--neon-pink); color:var(--neon-pink); border-radius:8px; padding:3px 8px; font-size:10px; font-weight:bold; cursor:pointer;">🌟 + Wishlist</button>`
         : '';
 
+      const safeAirDate = s.hasExactDate ? s.airDate : '';
+      const safeSubEnc = encodeURIComponent(s.subText || '');
+
       return `
-        <div class="radar-series-card ${s.kind === 'saga' ? 'saga-item' : ''}">
+        <div class="radar-series-card ${s.kind === 'saga' ? 'saga-item' : ''}" onclick="openRadarIncubator(${s.tmdbId}, '${s.mediaType}', '${safeAirDate}', '${safeSubEnc}')">
           <img src="${s.poster}" alt="">
           <div style="min-width:0; flex:1;">
             <div style="font-family:'Rajdhani'; font-weight:700; font-size:16px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.title}</div>
@@ -5147,11 +5436,13 @@
         btnHtml = `<button class="btn-radar-wish in-wish" disabled>🌟 Dans ta Wishlist</button>`;
       } else {
         const safeNote = encodeURIComponent(releaseDate ? `Sortie le ${formatFrenchDate(releaseDate)}` : (item.reason || 'Conseillé sur le Radar'));
-        btnHtml = `<button class="btn-radar-wish" onclick="quickAddRadarToWishlist(${item.id}, '${item.media_type}', '${safeNote}', this)">🌟 + Liste de Souhaits</button>`;
+        btnHtml = `<button class="btn-radar-wish" onclick="event.stopPropagation(); quickAddRadarToWishlist(${item.id}, '${item.media_type}', '${safeNote}', this)">🌟 + Liste de Souhaits</button>`;
       }
 
+      const safeContextEnc = encodeURIComponent(item.reason || item.defaultLocation || '');
+
       return `
-        <div class="radar-card">
+        <div class="radar-card" onclick="openRadarIncubator(${item.id}, '${item.media_type}', '${releaseDate}', '${safeContextEnc}')">
           <div class="radar-poster-box" style="background-image: url('${poster}');">
             ${topPillHtml}
             ${badgeType}
@@ -5188,6 +5479,183 @@
     if (btnEl) {
       btnEl.classList.add('in-wish');
       btnEl.innerText = '🌟 Ajouté !';
+    }
+  };
+
+  // =========================================================================
+  // --- POPUP INCUBATEUR DE SORTIE (CARTE EN CHARGEMENT / PRÊTE + INFOS) ---
+  // =========================================================================
+  window.closeRadarIncubator = function() {
+    const overlay = document.getElementById('radar-incubator-overlay');
+    if (overlay) overlay.classList.remove('show');
+    setTimeout(() => {
+      const content = document.getElementById('radar-incubator-content');
+      if (content) content.innerHTML = '';
+    }, 220);
+  };
+
+  document.getElementById('radar-incubator-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeRadarIncubator();
+  });
+
+  window.openRadarIncubator = async function(tmdbId, mediaType, overrideDate = '', encodedContext = '') {
+    const overlay = document.getElementById('radar-incubator-overlay');
+    const content = document.getElementById('radar-incubator-content');
+    if (!overlay || !content) return;
+
+    const contextLabel = encodedContext ? decodeURIComponent(encodedContext) : '';
+    overlay.classList.add('show');
+    content.innerHTML = `
+      <div class="incubator-modal" style="text-align:center; padding:55px 25px;">
+        <div style="font-size:36px; margin-bottom:10px; animation: pulse 1s infinite;">🧬</div>
+        <div style="font-family:'Rajdhani'; font-size:22px; color:var(--neon-blue); text-transform:uppercase; letter-spacing:2px;">Initialisation de l'Incubateur...</div>
+      </div>`;
+
+    try {
+      const [detailsRes, providers] = await Promise.all([
+        fetch(`https://api.themoviedb.org/3/${mediaType}/${tmdbId}?api_key=${API_KEY}&language=fr-FR&append_to_response=credits`).then(r => r.json()),
+        fetchWatchProvidersFR(mediaType, tmdbId)
+      ]);
+
+      const isMovie = mediaType === 'movie';
+      const cardType = isMovie ? 'Film' : 'Série';
+      const title = isMovie ? (detailsRes.title || 'Sans titre') : (detailsRes.name || 'Sans titre');
+      const poster = detailsRes.poster_path
+        ? `https://image.tmdb.org/t/p/w500${detailsRes.poster_path}`
+        : 'https://via.placeholder.com/500x750/0a0a16/00f3ff?text=Affiche';
+
+      // Date effective : privilégie overrideDate (ex: date exacte du prochain épisode), sinon date TMDB
+      const rawDate = overrideDate || (isMovie ? detailsRes.release_date : (detailsRes.next_episode_to_air?.air_date || detailsRes.first_air_date)) || '';
+      const cd = getCountdownBadge(rawDate);
+      const isReleased = rawDate ? (cd.diffDays <= 0) : false;
+
+      // Calcul du niveau de charge de l'incubateur (100% si déjà sorti, sinon progression jusqu'au jour J sur 120 jours)
+      let chargePct = 100;
+      if (!isReleased) {
+        if (rawDate && cd.diffDays < 999) {
+          chargePct = Math.max(12, Math.min(96, Math.round(100 - (cd.diffDays / 120) * 88)));
+        } else {
+          chargePct = 35;
+        }
+      }
+
+      // Réalisateur ou Créateur
+      let creator = 'Non communiqué';
+      if (isMovie && detailsRes.credits?.crew) {
+        const dirs = detailsRes.credits.crew.filter(c => c.job === 'Director');
+        if (dirs.length > 0) creator = dirs.map(d => d.name).slice(0, 2).join(', ');
+      } else if (!isMovie) {
+        if (detailsRes.created_by && detailsRes.created_by.length > 0) {
+          creator = detailsRes.created_by.map(c => c.name).slice(0, 2).join(', ');
+        }
+      }
+
+      const genresStr = (detailsRes.genres || []).map(g => g.name).slice(0, 3).join(' • ') || 'À préciser';
+      let formatDetail = isMovie
+        ? (detailsRes.runtime ? `${Math.floor(detailsRes.runtime / 60)}h${String(detailsRes.runtime % 60).padStart(2, '0')}` : 'Film')
+        : `${detailsRes.number_of_seasons || 1} Saison(s) • ${detailsRes.number_of_episodes || '?'} ép.`;
+
+      const tmdbRating = (detailsRes.vote_average && detailsRes.vote_average > 0) ? `★ ${detailsRes.vote_average.toFixed(1)} / 10` : 'En attente';
+      const synopsis = detailsRes.overview || 'Le synopsis officiel sera bientôt dévoilé sur TMDB.';
+
+      let whereHtml = '';
+      if (providers && providers.length > 0) {
+        whereHtml = providers.map(p => `<img src="${p.logo}" class="radar-prov-logo" title="${p.name}" alt="${p.name}">`).join('') +
+          `<span style="font-size:12px; color:#fff; font-weight:600;">${providers.map(p => p.name).slice(0, 2).join(', ')}</span>`;
+      } else {
+        whereHtml = `<span class="radar-prov-text">${isMovie ? '🎟️ Salles de Cinéma / VOD FR' : '📺 Plateforme Streaming FR'}</span>`;
+      }
+
+      const status = isAlreadyOwnedOrWished(tmdbId, cardType);
+      let actionBtnHtml = '';
+      if (status.owned) {
+        actionBtnHtml = `<button class="btn-radar-wish in-wish" style="width:auto; padding:10px 20px;" disabled>✔ Déjà dans ton Classeur</button>`;
+      } else if (status.wished) {
+        actionBtnHtml = `<button class="btn-radar-wish in-wish" style="width:auto; padding:10px 20px;" disabled>🌟 Déjà dans ta Liste de Souhaits</button>`;
+      } else {
+        const safeNote = encodeURIComponent(rawDate ? `Sortie le ${formatFrenchDate(rawDate)}` : (contextLabel || 'Repéré sur le Radar'));
+        actionBtnHtml = `<button class="btn-radar-wish" style="width:auto; padding:10px 22px;" onclick="quickAddRadarToWishlist(${tmdbId}, '${mediaType}', '${safeNote}', this)">🌟 + Ajouter à la Wishlist</button>`;
+      }
+
+      // Génération de 8 bulles d'énergie légères dans la capsule
+      let bubblesHtml = '';
+      for (let i = 0; i < 8; i++) {
+        const size = 4 + (i % 3) * 3;
+        const left = 8 + (i * 12) % 84;
+        const dur = (3.2 + (i % 4) * 1.1).toFixed(1);
+        const delay = (-i * 0.6).toFixed(1);
+        bubblesHtml += `<span class="inc-bubble" style="width:${size}px; height:${size}px; left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s;"></span>`;
+      }
+
+      const stateClass = isReleased ? 'released' : 'charging';
+      const statusPillText = isReleased
+        ? `⚡ Disponible • Sorti le ${formatFrenchDate(rawDate)}`
+        : `🧬 En Incubation • ${cd.text}${rawDate ? ' (' + formatFrenchDate(rawDate) + ')' : ''}`;
+      const chargeLabel = isReleased ? '⚡ PRÊTE À FORGER' : '🧬 CHARGEMENT';
+
+      content.innerHTML = `
+        <div class="incubator-modal state-${stateClass}">
+          <div class="incubator-layout">
+            <!-- COLONNE GAUCHE : INFOS UTILES & ÉPURÉES -->
+            <div class="incubator-info-col">
+              <div class="incubator-status-pill ${stateClass}">${statusPillText}</div>
+              <h2 class="incubator-title">${title}</h2>
+              ${contextLabel ? `<div class="radar-reason-tag" style="margin-bottom:10px;">${contextLabel}</div>` : ''}
+
+              <div class="incubator-meta-grid">
+                <div class="incubator-meta-chip">
+                  <div class="incubator-meta-label">${isMovie ? '🎬 Réalisateur' : '📺 Créateur'}</div>
+                  <div class="incubator-meta-val" title="${creator.replace(/"/g, '&quot;')}">${creator}</div>
+                </div>
+                <div class="incubator-meta-chip">
+                  <div class="incubator-meta-label">⏱️ Format & Durée</div>
+                  <div class="incubator-meta-val">${formatDetail}</div>
+                </div>
+                <div class="incubator-meta-chip">
+                  <div class="incubator-meta-label">🎭 Genres</div>
+                  <div class="incubator-meta-val" title="${genresStr}">${genresStr}</div>
+                </div>
+                <div class="incubator-meta-chip">
+                  <div class="incubator-meta-label">⭐ Note TMDB</div>
+                  <div class="incubator-meta-val" style="color:var(--gold);">${tmdbRating}</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <div class="incubator-meta-label" style="margin-bottom:6px;">📍 Où regarder en France</div>
+                <div class="radar-providers-row">${whereHtml}</div>
+              </div>
+
+              <p class="incubator-synopsis">${synopsis}</p>
+
+              <div class="incubator-actions">
+                ${actionBtnHtml}
+              </div>
+            </div>
+
+            <!-- COLONNE DROITE : LA CARTE DANS SON INCUBATEUR -->
+            <div class="incubator-chamber-col">
+              <div class="incubator-pod ${stateClass}">
+                <div class="incubator-glass">
+                  <div class="incubator-card-img" style="background-image: url('${poster}');"></div>
+                  <div class="incubator-laser"></div>
+                  <div class="incubator-bubbles">${bubblesHtml}</div>
+                </div>
+                <div class="incubator-charge-footer">
+                  <div class="incubator-charge-header">
+                    <span>${chargeLabel}</span>
+                    <span>${chargePct}%</span>
+                  </div>
+                  <div class="incubator-charge-track">
+                    <div class="incubator-charge-fill" style="width:${chargePct}%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    } catch (e) {
+      content.innerHTML = `<div class="incubator-modal" style="text-align:center; padding:40px; color:var(--danger);">❌ Impossible de charger les détails depuis TMDB.</div>`;
     }
   };
 </script>
