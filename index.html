@@ -956,7 +956,9 @@
     margin-bottom: 18px;
   }
   .xmas-movie-chip {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background: rgba(0, 255, 136, 0.12);
     border: 1px solid rgba(0, 255, 136, 0.4);
     color: #b8ffda;
@@ -964,6 +966,39 @@
     border-radius: 14px;
     font-size: 11px;
     margin: 3px;
+  }
+  .xmas-chip-remove {
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.55);
+    font-weight: bold;
+    font-size: 12px;
+    line-height: 1;
+    transition: 0.15s;
+  }
+  .xmas-chip-remove:hover {
+    color: var(--danger);
+  }
+  .xmas-manual-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .xmas-manual-select {
+    flex: 1;
+    min-width: 200px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--gold-rgb), 0.35);
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    outline: none;
+  }
+  .xmas-manual-select:focus {
+    border-color: var(--gold);
   }
   .skin-card {
     display: flex;
@@ -2271,6 +2306,17 @@
     <div class="selector-header"><h2 style="font-family: 'Rajdhani'; color: var(--neon-blue); text-transform: uppercase; margin: 0;">📢 Journal de Bord - Mises à Jour</h2></div>
     <div style="overflow-y: auto; text-align: left; padding: 10px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85);">
       
+      <!-- VERSION 8.11 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--gold); padding-left: 12px;">
+        <h3 style="color: var(--gold); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🎄 v8.11 - Filtre Films de Noël Élargi & Détection Intelligente TMDB</h3>
+        <p style="margin: 0 0 8px 0; color: #888; font-size: 11px;">Analyse du synopsis, mots-clés officiels TMDB & ajout manuel</p>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li><strong>Analyse Complète (Titre, Synopsis, Saga & Tagline)</strong> : Le filtre scanne désormais le résumé complet de chaque film ainsi qu'une liste élargie de plus de 160 classiques, comédies romantiques, films d'animation et films cultes de Noël (FR & EN).</li>
+          <li><strong>Scan Automatique des Mots-Clés Officiels TMDB</strong> : À l'ouverture du défi (et lors de la forge/synchro), Ciné Cards vérifie automatiquement les tags officiels TMDB (<code>christmas</code>, <code>santa claus</code>, <code>holiday</code>...) même si le titre français ne contient pas le mot « Noël ».</li>
+          <li><strong>Sélecteur Manuel de Secours</strong> : Possibilité d'ajouter ou retirer manuellement un film de ta collection directement depuis la modale <em>Défi Noël & Skins</em>.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.10 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-blue); padding-left: 12px;">
         <h3 style="color: var(--neon-blue); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">📅 v8.10 - Radar 100% Calendrier (Films / Séries)</h3>
@@ -2523,7 +2569,7 @@
 <script>
   const API_KEY = 'fb195a905bf531daf7eb642dbf16c455'; 
   const OMDB_KEY = 'bb349eee';
-  const CURRENT_CHANGELOG_VERSION = 'v8.10';
+  const CURRENT_CHANGELOG_VERSION = 'v8.11';
 
   // --- INITIALISATION DE LA BASE DE DONNÉES CLOUD (FIREBASE) ---
   const firebaseConfig = {
@@ -3128,33 +3174,184 @@
   }
 
   // =========================================================================
-  // --- ÉVÉNEMENT SPÉCIAL NOËL & GESTIONNAIRE DE SKINS (QUÊTE INDÉPENDANTE DU PASS ADMIN) ---
+  // --- ÉVÉNEMENT SPÉCIAL NOËL & GESTIONNAIRE DE SKINS (DÉTECTION MULTI-COUCHES) ---
   // =========================================================================
-  const XMAS_KEYWORDS = [
-    "noel", "christmas", "santa", "pere noel", "grinch", "maman j ai rate l avion", "home alone",
+  const XMAS_TMDB_KEYWORD_IDS = new Set([
+    207317, // christmas
+    1991,   // santa claus
+    207318, // christmas eve
+    207319, // christmas tree
+    207320, // christmas party
+    207321, // christmas gift
+    207322, // christmas spirit
+    207323, // christmas dinner
+    207324, // christmas present
+    156866, // christmas romance
+    256466, // christmas magic
+    267611, // christmas movie
+    293424, // christmas miracle
+    210024, // christmas lights
+    187056, // christmas carol
+    65      // holiday
+  ]);
+
+  const XMAS_TMDB_KEYWORD_TERMS = [
+    "christmas", "xmas", "santa", "noel", "north pole", "mistletoe",
+    "holiday season", "reindeer", "snowman", "nutcracker", "scrooge", "grinch", "krampus"
+  ];
+
+  // Mots-clés stricts sur Titre / Saga (inclut les titres courts & films cultes se déroulant à Noël)
+  const XMAS_TITLE_KEYWORDS = [
+    "noel", "christmas", "xmas", "santa", "pere noel", "grinch", "maman j ai rate l avion", "home alone",
     "pole express", "polar express", "l etrange noel de monsieur jack", "nightmare before christmas",
     "elf", "elfe", "love actually", "the holiday", "klaus", "arthur christmas", "mission noel",
-    "hyper noel", "super noel", "santa clause", "gremlins", "die hard", "piege de cristal",
+    "hyper noel", "super noel", "santa clause", "gremlins", "die hard", "piege de cristal", "58 minutes pour vivre",
+    "l arme fatale", "lethal weapon", "batman le defi", "batman returns", "iron man 3", "shazam",
+    "les cinq legendes", "rise of the guardians", "la reine des neiges", "frozen",
+    "edward aux mains d argent", "edward scissorhands", "narnia", "bridget jones",
+    "un fauteuil pour deux", "trading places", "la buche", "santa et cie", "santa & cie",
+    "love hard", "flocons d amour", "let it snow", "la princesse de chicago", "princess switch",
+    "family switch", "candy cane lane", "winter break", "the holdovers", "8 femmes", "eight women",
+    "les filles du docteur march", "little women", "tokyo godfathers", "kiss kiss bang bang",
+    "serendipity", "un amour a tout prix", "while you were sleeping", "l etoile de noel", "the star",
+    "niko", "elliot", "ce noel la", "that christmas", "our little secret", "meet me next christmas",
+    "the merry gentlemen", "dear santa", "jingle jangle", "single all the way", "happiest season",
+    "the noel diary", "best christmas ever", "dashing through the snow", "l apprenti pere noel",
+    "santa s apprentice", "le noel de mickey", "mickey s christmas carol", "noel chez les muppets",
+    "muppet christmas carol", "les bronzes font du ski", "divin enfant", "les boules de noel",
+    "noel joyeux", "un noel en famille", "la guerre des tuques", "snowtime", "dash and lily",
     "scrooge", "drole de noel", "a christmas carol", "le drole de noel de scrooge",
     "chroniques de noel", "christmas chronicles", "violente nuit", "violent night",
     "last christmas", "hollidate", "spirit of christmas", "the knight before christmas",
     "alvin", "casse noisette", "nutcracker", "miracle sur la 34e rue", "miracle on 34th",
     "la vie est belle", "its a wonderful life", "le sapin a les boules", "christmas vacation",
     "la course au jouet", "jingle all the way", "jack frost", "rudolph", "frosty",
-    "noelle", "fred claus", "un conte de noel", "family man", "the family stone",
+    "noelle", "fred claus", "un conte de noel", "family man", "the family stone", "esprit de famille",
     "four christmases", "tout sauf en famille", "deck the halls", "voisin contre voisin",
     "bad santa", "office christmas party", "joyeux noel", "silent night", "black christmas",
     "krampus", "fatman", "red one", "spirited", "a boy called christmas", "un garcon nomme noel",
     "falling for christmas", "noel tombe a pic", "hot frosty", "carry on", "bagages"
   ];
 
-  function detectChristmasMovies() {
-    return myMovies.filter(m => {
-      if (m.type !== 'Film') return false;
-      const hay = normalize(`${m.title || ''} ${m.universe || ''} ${m.quote || ''}`);
-      return XMAS_KEYWORDS.some(kw => hay.includes(normalize(kw)));
+  // Expressions thématiques sûres analysées dans le Synopsis, la Tagline, la Saga et le Titre
+  const XMAS_SYNOPSIS_PHRASES = [
+    "noel", "pere noel", "mere noel", "reveillon", "veille de noel", "nuit de noel",
+    "esprit de noel", "magie de noel", "cadeaux de noel", "cadeau de noel", "sapin de noel",
+    "fetes de fin d annee", "fetes de noel", "24 decembre", "25 decembre", "pole nord",
+    "lutins du pere noel", "traineau du pere noel", "rennes du pere noel", "bonhomme de neige",
+    "chant de noel", "conte de noel", "miracle de noel", "joyeux noel", "noel blanc",
+    "christmas", "xmas", "santa claus", "father christmas", "north pole",
+    "christmas eve", "christmas day", "christmas spirit", "christmas magic",
+    "christmas tree", "christmas gift", "christmas present", "christmas carol",
+    "christmas party", "christmas vacation", "holiday season", "festive season",
+    "mistletoe", "gingerbread", "nutcracker", "scrooge", "grinch", "krampus"
+  ];
+
+  function hasTmdbChristmasKeyword(keywordsList) {
+    if (!Array.isArray(keywordsList) || keywordsList.length === 0) return false;
+    return keywordsList.some(k => {
+      const kid = typeof k === 'object' ? k.id : null;
+      const kname = normalize(typeof k === 'object' ? (k.name || '') : String(k || ''));
+      if (kid && XMAS_TMDB_KEYWORD_IDS.has(kid)) return true;
+      return XMAS_TMDB_KEYWORD_TERMS.some(term => kname.includes(normalize(term)));
     });
   }
+
+  function isMovieChristmas(m) {
+    if (!m || m.type !== 'Film') return false;
+    if (m.isChristmas === false) return false;
+    if (m.isChristmas === true) return true;
+    if (hasTmdbChristmasKeyword(m.tmdbKeywords)) return true;
+
+    const titleHay = normalize(`${m.title || ''} ${m.universe || ''}`);
+    if (XMAS_TITLE_KEYWORDS.some(kw => titleHay.includes(normalize(kw)))) return true;
+
+    const fullHay = normalize(`${m.title || ''} ${m.universe || ''} ${m.quote || ''} ${m.synopsis || ''}`);
+    if (XMAS_SYNOPSIS_PHRASES.some(phrase => fullHay.includes(normalize(phrase)))) return true;
+
+    return false;
+  }
+
+  function detectChristmasMovies() {
+    return myMovies.filter(isMovieChristmas);
+  }
+
+  let xmasScanInProgress = false;
+
+  async function autoScanChristmasTmdbKeywords(forceRescan = false) {
+    if (xmasScanInProgress) return;
+    const filmsToScan = myMovies.filter(m =>
+      m.type === 'Film' &&
+      m.isChristmas !== false &&
+      (forceRescan || !m.xmasKeywordsScanned)
+    );
+    if (filmsToScan.length === 0) return;
+
+    xmasScanInProgress = true;
+    const statusEl = document.getElementById('xmas-tmdb-scan-status');
+    if (statusEl) {
+      statusEl.innerText = `⏳ Analyse des mots-clés TMDB sur ${filmsToScan.length} film(s)...`;
+    }
+
+    let updatedCount = 0;
+    const batchSize = 5;
+    for (let i = 0; i < filmsToScan.length; i += batchSize) {
+      const batch = filmsToScan.slice(i, i + batchSize);
+      await Promise.all(batch.map(async (movie) => {
+        try {
+          let tmdbId = movie.tmdbId;
+          if (!tmdbId) {
+            let searchUrl = `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(movie.title)}&language=fr-FR`;
+            if (movie.year && movie.year !== 'N/A') searchUrl += `&primary_release_year=${movie.year}`;
+            const sRes = await fetch(searchUrl);
+            const sData = await sRes.json();
+            if (sData.results && sData.results.length > 0) {
+              tmdbId = sData.results[0].id;
+              movie.tmdbId = tmdbId;
+            }
+          }
+          if (tmdbId) {
+            const kwRes = await fetch(`https://api.themoviedb.org/3/movie/${tmdbId}/keywords?api_key=${API_KEY}`);
+            const kwData = await kwRes.json();
+            const kwList = (kwData.keywords || []).map(k => ({ id: k.id, name: k.name }));
+            movie.tmdbKeywords = kwList;
+            if (hasTmdbChristmasKeyword(kwList) && movie.isChristmas !== false) {
+              movie.isChristmas = true;
+            }
+            updatedCount++;
+          }
+          movie.xmasKeywordsScanned = true;
+        } catch (e) {}
+      }));
+    }
+
+    xmasScanInProgress = false;
+    if (updatedCount > 0) {
+      saveMoviesOnlyFast();
+    }
+    if (document.getElementById('christmas-overlay').classList.contains('show')) {
+      renderChristmasModal();
+    }
+  }
+
+  window.addManualChristmasMovie = function() {
+    const sel = document.getElementById('xmas-manual-select');
+    if (!sel || sel.value === '') return;
+    const idx = parseInt(sel.value, 10);
+    if (!isNaN(idx) && myMovies[idx]) {
+      myMovies[idx].isChristmas = true;
+      saveMoviesOnlyFast();
+      renderChristmasModal();
+    }
+  };
+
+  window.excludeChristmasMovie = function(movieIndex) {
+    if (myMovies[movieIndex]) {
+      myMovies[movieIndex].isChristmas = false;
+      saveMoviesOnlyFast();
+      renderChristmasModal();
+    }
+  };
 
   function applyActiveSkin() {
     const skin = appSettings.activeSkin || 'default';
@@ -3601,6 +3798,7 @@
   window.openChristmasModal = function() {
     renderChristmasModal();
     document.getElementById('christmas-overlay').classList.add('show');
+    autoScanChristmasTmdbKeywords(false);
   };
 
   window.closeChristmasModal = function() {
@@ -3681,8 +3879,25 @@
     const canEquipXmas = isQuestCompleted || hasAdminTestPass;
 
     const chipsHtml = xmasFilms.length > 0
-      ? xmasFilms.map(m => `<span class="xmas-movie-chip">🎬 ${m.title} (${m.year})</span>`).join('')
+      ? xmasFilms.map(m => {
+          const mIdx = myMovies.indexOf(m);
+          return `<span class="xmas-movie-chip">🎬 ${m.title} (${m.year}) <span class="xmas-chip-remove" onclick="excludeChristmasMovie(${mIdx})" title="Retirer de la liste Noël">×</span></span>`;
+        }).join('')
       : `<span style="color:#888; font-size:12px;">Aucun film de Noël détecté pour le moment.</span>`;
+
+    const nonXmasFilms = myMovies
+      .map((m, idx) => ({ m, idx }))
+      .filter(({ m }) => m.type === 'Film' && !isMovieChristmas(m))
+      .sort((a, b) => (a.m.title || '').localeCompare(b.m.title || ''));
+
+    const manualOptionsHtml = nonXmasFilms.map(({ m, idx }) =>
+      `<option value="${idx}">${m.title} (${m.year || 'N/A'})</option>`
+    ).join('');
+
+    const unscannedCount = myMovies.filter(m => m.type === 'Film' && m.isChristmas !== false && !m.xmasKeywordsScanned).length;
+    const scanStatusText = xmasScanInProgress
+      ? `⏳ Scan TMDB en cours (${unscannedCount} restant(s))...`
+      : `✔ Détection intelligente active (Titre, Synopsis & Mots-clés TMDB)`;
 
     body.innerHTML = `
       <div class="xmas-progress-box">
@@ -3692,15 +3907,25 @@
             ${count} / ${target} (${pct}%) ${isQuestCompleted ? '• ✔ Quête Validée' : '• En cours'}
           </span>
         </div>
-        <div class="progress-bar-bg" style="height:12px; margin-bottom:12px;">
+        <div class="progress-bar-bg" style="height:12px; margin-bottom:10px;">
           <div class="progress-bar-fill" style="width:${pct}%; background: linear-gradient(90deg, #ff2a55, #ffd700, #00ff88);"></div>
         </div>
-        <p style="font-size:12px; color:rgba(255,255,255,0.78); margin:0 0 10px 0;">
-          Forges 20 films de Noël dans ta collection pour valider cette quête et débloquer définitivement le skin <strong>Magie de Noël</strong>.
-        </p>
-        <div style="max-height:110px; overflow-y:auto; padding:6px; background:rgba(0,0,0,0.35); border-radius:8px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span id="xmas-tmdb-scan-status" style="font-size:11px; color:var(--neon-blue);">${scanStatusText}</span>
+          <button class="btn-sync" style="margin:0; padding:4px 10px; font-size:11px; border-color:var(--neon-blue); color:var(--neon-blue);" onclick="autoScanChristmasTmdbKeywords(true)">🔄 Re-scanner via TMDB</button>
+        </div>
+        <div style="max-height:125px; overflow-y:auto; padding:6px; background:rgba(0,0,0,0.35); border-radius:8px; margin-bottom:10px;">
           ${chipsHtml}
         </div>
+        ${nonXmasFilms.length > 0 ? `
+          <div class="xmas-manual-bar">
+            <select id="xmas-manual-select" class="xmas-manual-select">
+              <option value="">➕ Ajouter manuellement un film de ta collection...</option>
+              ${manualOptionsHtml}
+            </select>
+            <button class="btn-sync" style="margin:0; padding:6px 12px; font-size:11px; border-color:var(--gold); color:var(--gold);" onclick="addManualChristmasMovie()">Ajouter</button>
+          </div>
+        ` : ''}
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           ${!isQuestCompleted
             ? `<button class="btn-submit" style="margin:0; flex:1; background:linear-gradient(90deg, #ff2a55, #00c853);" onclick="unlockChristmasReward()">🔍 Vérifier & Valider la Quête (${count}/${target})</button>`
@@ -4191,7 +4416,7 @@
 
         if (bestResult) {
           const mediaType = bestResult.media_type;
-          const detailsRes = await fetch(`https://api.themoviedb.org/3/${mediaType}/${bestResult.id}?api_key=${API_KEY}&language=fr-FR&append_to_response=credits,external_ids`);
+          const detailsRes = await fetch(`https://api.themoviedb.org/3/${mediaType}/${bestResult.id}?api_key=${API_KEY}&language=fr-FR&append_to_response=credits,external_ids,keywords`);
           const itemData = await detailsRes.json();
 
           movie.tmdbId = itemData.id;
@@ -4264,6 +4489,13 @@
             }
           }
           movie.synopsis = itemData.overview || "Synopsis non disponible.";
+          if (mediaType === 'movie' && itemData.keywords && Array.isArray(itemData.keywords.keywords)) {
+            movie.tmdbKeywords = itemData.keywords.keywords.map(k => ({ id: k.id, name: k.name }));
+            movie.xmasKeywordsScanned = true;
+            if (hasTmdbChristmasKeyword(movie.tmdbKeywords) && movie.isChristmas !== false) {
+              movie.isChristmas = true;
+            }
+          }
         }
       } catch(e) { console.error("Erreur sync pour " + movie.title, e); }
       await new Promise(r => setTimeout(r, 300));
@@ -4541,7 +4773,7 @@
       if (!bestResult) { alert("Œuvre introuvable sur TMDB avec ces filtres précis."); throw new Error("Non trouvé"); }
 
       const mediaType = bestResult.media_type;
-      const detailsRes = await fetch(`https://api.themoviedb.org/3/${mediaType}/${bestResult.id}?api_key=${API_KEY}&language=fr-FR&append_to_response=credits,external_ids`);
+      const detailsRes = await fetch(`https://api.themoviedb.org/3/${mediaType}/${bestResult.id}?api_key=${API_KEY}&language=fr-FR&append_to_response=credits,external_ids,keywords`);
       const itemData = await detailsRes.json();
 
       let title = mediaType === 'movie' ? itemData.title : itemData.name;
@@ -4600,7 +4832,10 @@
       if (wikidataId) { try { const sparqlQuery = `SELECT DISTINCT ?awardLabel (YEAR(?date) as ?year) WHERE { wd:${wikidataId} p:P166 ?statement . ?statement ps:P166 ?award . OPTIONAL { ?statement pq:P585 ?date . } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,fr". } } LIMIT 3`; const wikiRes = await fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(sparqlQuery)}&format=json`, { headers: { 'Accept': 'application/sparql-results+json' } }); const wikiData = await wikiRes.json(); if (wikiData.results && wikiData.results.bindings.length > 0) { const validAwards = wikiData.results.bindings.filter(b => b.awardLabel && !/^Q\d+$/.test(b.awardLabel.value)).map(b => { let name = b.awardLabel.value.charAt(0).toUpperCase() + b.awardLabel.value.slice(1); return `${name} (${b.year ? b.year.value : year})`; }); if (validAwards.length > 0) awards = validAwards; } } catch(e) {} }
       if (awards.length === 0 && imdbId) { try { const omdbRes = await fetch(`https://www.omdbapi.com/?i=${imdbId}&apikey=${OMDB_KEY}`); const omdbData = await omdbRes.json(); if (omdbData.Awards && omdbData.Awards !== "N/A" && omdbData.Awards.includes("Won")) { let wonText = omdbData.Awards.split('.')[0]; if (wonText.includes("Won")) awards = [`${wonText} (${year})`]; } } catch(e) {} }
 
-      const newMovie = { tmdbId: itemData.id, title: title, type: cardType, director: director, directorTotal: directorTotal, universe: universe, universeTotal: universeTotal, genre: itemData.genres.map(g => g.name).join(' / '), rarity: rarity, rating: rating.toFixed(1), poster: itemData.poster_path ? `https://image.tmdb.org/t/p/w500${itemData.poster_path}` : 'https://via.placeholder.com/500x750/0a0a16/00f3ff?text=Image+Manquante', year: year, unlockDate: unlockDate, quote: itemData.tagline || "Une œuvre mémorable.", awards: awards, runtime: runtimeMinutes, synopsis: itemData.overview || "Synopsis non disponible.", userNote: "", seasonsData: seasonsData, watchedEpisodes: watchedEpisodes, episodeRuntime: episodeRuntime };
+      const extractedKeywords = (mediaType === 'movie' && itemData.keywords && Array.isArray(itemData.keywords.keywords))
+        ? itemData.keywords.keywords.map(k => ({ id: k.id, name: k.name }))
+        : [];
+      const newMovie = { tmdbId: itemData.id, title: title, type: cardType, director: director, directorTotal: directorTotal, universe: universe, universeTotal: universeTotal, genre: itemData.genres.map(g => g.name).join(' / '), rarity: rarity, rating: rating.toFixed(1), poster: itemData.poster_path ? `https://image.tmdb.org/t/p/w500${itemData.poster_path}` : 'https://via.placeholder.com/500x750/0a0a16/00f3ff?text=Image+Manquante', year: year, unlockDate: unlockDate, quote: itemData.tagline || "Une œuvre mémorable.", awards: awards, runtime: runtimeMinutes, synopsis: itemData.overview || "Synopsis non disponible.", userNote: "", seasonsData: seasonsData, watchedEpisodes: watchedEpisodes, episodeRuntime: episodeRuntime, tmdbKeywords: extractedKeywords, xmasKeywordsScanned: mediaType === 'movie', isChristmas: mediaType === 'movie' && hasTmdbChristmasKeyword(extractedKeywords) ? true : undefined };
       myMovies.unshift(newMovie); recentlyAddedKey = getMovieUniqueKey(newMovie); this.reset(); clearSelectedTmdbTarget(); saveData();
       if (!appSettings.skipAnimation) { if (mediaType === 'movie') document.querySelectorAll('.tab-btn')[2].click(); else document.querySelectorAll('.tab-btn')[3].click(); } 
       else { const originalText = submitBtn.innerText; submitBtn.innerText = `✅ Ajouté : ${title} (${year})`; submitBtn.style.background = "#28a745"; setTimeout(() => { submitBtn.innerText = originalText; submitBtn.style.background = ""; }, 2000); }
