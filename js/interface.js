@@ -66,15 +66,34 @@
     closeSettingsModal();
   }
 
+  const COLLECTION_TABS = ['films', 'series', 'collections'];
+  let lastCollectionTab = 'films';
+
+  function openCollectionTab() { switchTab(lastCollectionTab); }
+
+  function closeNavMenu() {
+    document.getElementById('app-header').classList.remove('menu-open');
+    document.getElementById('nav-more-btn').setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleNavMenu(event) {
+    event.stopPropagation();
+    const open = document.getElementById('app-header').classList.toggle('menu-open');
+    document.getElementById('nav-more-btn').setAttribute('aria-expanded', String(open));
+  }
+
+  // Ferme le menu « Plus » après un choix ou un clic ailleurs
+  document.addEventListener('click', closeNavMenu);
+
   function switchTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
     const targetTab = document.getElementById('tab-' + tabName);
     if (targetTab) targetTab.classList.add('active');
-    const tabOrder = ['vitrine', 'gestion', 'films', 'series', 'collections', 'classement', 'radar'];
-    const idx = tabOrder.indexOf(tabName);
-    const allBtns = document.querySelectorAll('.tab-btn');
-    if (idx !== -1 && allBtns[idx]) allBtns[idx].classList.add('active');
+    document.querySelectorAll('[data-tabs]').forEach(btn => btn.classList.toggle('active', btn.dataset.tabs.split(' ').includes(tabName)));
+    const inCollection = COLLECTION_TABS.includes(tabName);
+    if (inCollection) lastCollectionTab = tabName;
+    document.getElementById('subnav').hidden = !inCollection;
+    closeNavMenu();
     if(tabName === 'vitrine') { renderPodiums(); checkArcadeAvailability(); updateHighScoresDisplay(); }
     if(tabName === 'classement') { loadGlobalLeaderboard(); }
     if(tabName === 'radar') { loadRadarData(false); }

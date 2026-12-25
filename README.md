@@ -5,6 +5,7 @@
 | index.html | Structure des pages et des fenêtres |
 | css/base.css | Couleurs et polices |
 | css/noel.css | Thème de Noël |
+| css/menu.css | Menu du haut et barre du bas |
 | css/style.css | Le reste de l'apparence |
 | js/config.js | Clés et connexion Firebase |
 | js/sagas.js | Liste des sagas et univers |

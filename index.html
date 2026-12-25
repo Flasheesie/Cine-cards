@@ -8,9 +8,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
 
-<link rel="stylesheet" href="css/base.css?v=8.15">
-<link rel="stylesheet" href="css/noel.css?v=8.15">
-<link rel="stylesheet" href="css/style.css?v=8.15">
+<link rel="stylesheet" href="css/base.css?v=8.16">
+<link rel="stylesheet" href="css/noel.css?v=8.16">
+<link rel="stylesheet" href="css/style.css?v=8.16">
+<link rel="stylesheet" href="css/menu.css?v=8.16">
 </head>
 <body>
 
@@ -47,36 +48,30 @@
 
 <!-- LE RESTE DE L'APPLICATION -->
 <div id="app-content">
-    <header style="position: relative;">
-      <!-- CONTRÔLES EN HAUT À GAUCHE : LISTE DE SOUHAITS + PANEL ADMIN -->
-      <div class="top-left-controls">
-        <div id="wishlist-open-btn" onclick="openWishlistModal()" class="top-pill-btn btn-wishlist-top">
-          🌟 Liste de Souhaits <span id="wishlist-top-counter" class="wishlist-counter-pill">0</span>
-        </div>
-        <div id="admin-dash-btn" onclick="openAdminModal()" class="top-pill-btn" style="display: none; background: rgba(var(--danger-rgb), 0.15); border: 1px solid var(--danger); color: var(--danger);">
-          🛡️ Panel Admin
+    <header class="app-header" id="app-header">
+      <div class="topbar">
+        <h1>Ciné Cards</h1>
+        <nav class="tabs main-nav">
+          <button class="tab-btn active" data-tabs="vitrine" onclick="switchTab('vitrine')"><span class="nav-ico">🏠</span><span>Vitrine</span></button>
+          <button class="tab-btn" data-tabs="films series collections" onclick="openCollectionTab()"><span class="nav-ico">🗂️</span><span>Collection</span></button>
+          <button class="tab-btn btn-radar" data-tabs="radar" onclick="switchTab('radar')"><span class="nav-ico">📡</span><span>Radar</span><span id="radar-alert-dot" class="radar-alert-dot" title="Nouvelle sortie de tes sagas ou séries détectée !"></span></button>
+          <button class="tab-btn btn-classement nav-desktop" data-tabs="classement" onclick="switchTab('classement')"><span class="nav-ico">🏆</span><span>Classement</span></button>
+          <button class="tab-btn nav-add" data-tabs="gestion" onclick="switchTab('gestion')"><span class="nav-ico">➕</span><span>Ajouter</span></button>
+          <button class="tab-btn nav-mobile" id="nav-more-btn" onclick="toggleNavMenu(event)" aria-expanded="false"><span class="nav-ico">☰</span><span>Plus</span></button>
+        </nav>
+        <button id="wishlist-open-btn" class="icon-btn" onclick="openWishlistModal()" title="Liste de Souhaits" aria-label="Liste de Souhaits">🌟 <span id="wishlist-top-counter" class="wishlist-counter-pill">0</span></button>
+        <div class="nav-actions" id="nav-actions">
+          <button class="icon-btn nav-mobile" data-tabs="classement" onclick="switchTab('classement')">🏆<span class="icon-label">Classement</span></button>
+          <button id="xmas-event-btn" class="icon-btn" onclick="openChristmasModal()" title="Défi Noël & Skins">🎄<span class="icon-label">Défi Noël & Skins</span></button>
+          <button id="changelog-btn" class="icon-btn" onclick="openChangelogModal()" title="Nouveautés">📢<span class="icon-label">Nouveautés</span><span id="changelog-badge" class="news-dot"></span></button>
+          <button class="icon-btn" onclick="openSettingsModal()" title="Paramètres">⚙️<span class="icon-label">Paramètres</span></button>
+          <button id="admin-dash-btn" class="icon-btn" onclick="openAdminModal()" title="Panel Admin" style="display: none;">🛡️<span class="icon-label">Panel Admin</span></button>
         </div>
       </div>
-
-      <!-- CONTRÔLES EN HAUT À DROITE : ÉVÉNEMENT NOËL / SKINS + NOUVEAUTÉS -->
-      <div class="top-right-controls">
-        <div id="xmas-event-btn" onclick="openChristmasModal()" class="top-pill-btn btn-xmas-top">
-          🎄 Défi Noël & Skins
-        </div>
-        <div id="changelog-btn" onclick="openChangelogModal()" class="top-pill-btn" style="background: rgba(var(--neon-blue-rgb), 0.15); border: 1px solid var(--neon-blue); color: var(--neon-blue);">
-          📢 Nouveautés <span id="changelog-badge" style="background: var(--neon-pink); width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--neon-pink);"></span>
-        </div>
-      </div>
-
-      <h1>Ciné Cards</h1>
-      <nav class="tabs">
-        <button class="tab-btn active" onclick="switchTab('vitrine')">Vitrine</button>
-        <button class="tab-btn" onclick="switchTab('gestion')">Gestion</button>
-        <button class="tab-btn" onclick="switchTab('films')">Films</button>
-        <button class="tab-btn" onclick="switchTab('series')">Séries</button>
-        <button class="tab-btn" onclick="switchTab('collections')">Collections</button>
-        <button class="tab-btn btn-classement" onclick="switchTab('classement')">🏆 Classement</button>
-        <button class="tab-btn btn-radar" onclick="switchTab('radar')">📡 Radar & Sorties <span id="radar-alert-dot" class="radar-alert-dot" title="Nouvelle sortie de tes sagas ou séries détectée !"></span></button>
+      <nav class="subnav" id="subnav" hidden>
+        <button class="tab-btn" data-tabs="films" onclick="switchTab('films')">🎬 Films</button>
+        <button class="tab-btn" data-tabs="series" onclick="switchTab('series')">📺 Séries</button>
+        <button class="tab-btn" data-tabs="collections" onclick="switchTab('collections')">🧩 Sagas</button>
       </nav>
     </header>
 
@@ -476,16 +471,16 @@
   </div>
 </div>
 
-<script src="js/changelog.js?v=8.15"></script>
-<script src="js/config.js?v=8.15"></script>
-<script src="js/sagas.js?v=8.15"></script>
-<script src="js/comptes.js?v=8.15"></script>
-<script src="js/interface.js?v=8.15"></script>
-<script src="js/noel.js?v=8.15"></script>
-<script src="js/wishlist.js?v=8.15"></script>
-<script src="js/ajout.js?v=8.15"></script>
-<script src="js/collection.js?v=8.15"></script>
-<script src="js/arcade.js?v=8.15"></script>
-<script src="js/radar.js?v=8.15"></script>
+<script src="js/changelog.js?v=8.16"></script>
+<script src="js/config.js?v=8.16"></script>
+<script src="js/sagas.js?v=8.16"></script>
+<script src="js/comptes.js?v=8.16"></script>
+<script src="js/interface.js?v=8.16"></script>
+<script src="js/noel.js?v=8.16"></script>
+<script src="js/wishlist.js?v=8.16"></script>
+<script src="js/ajout.js?v=8.16"></script>
+<script src="js/collection.js?v=8.16"></script>
+<script src="js/arcade.js?v=8.16"></script>
+<script src="js/radar.js?v=8.16"></script>
 </body>
 </html>

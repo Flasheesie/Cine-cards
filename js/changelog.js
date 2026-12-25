@@ -1,5 +1,14 @@
 // Journal des mises à jour : ajouter la nouvelle version tout en haut.
 document.getElementById('changelog-list').innerHTML = String.raw`
+      <!-- VERSION 8.16 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-pink); padding-left: 12px;">
+        <h3 style="color: var(--neon-pink); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🧭 v8.16 - Nouveau Menu</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Films, Séries et Sagas sont réunis dans « Collection ». « Gestion » devient « Ajouter ».</li>
+          <li>Sur téléphone, le menu passe en bas de l'écran.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.15 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-blue); padding-left: 12px;">
         <h3 style="color: var(--neon-blue); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🗂️ v8.15 - Code Réorganisé</h3>
