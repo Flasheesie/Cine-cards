@@ -1,0 +1,25 @@
+  const SUPER_UNIVERSES = {
+    "🌌 Star Wars": { type: "collections", ids: [10], extraQueries: ["The Mandalorian", "The Book of Boba Fett", "Obi-Wan Kenobi", "Andor", "Ahsoka", "The Acolyte", "The Bad Batch", "Star Wars: The Clone Wars", "Rogue One", "Solo", "Tales of the Jedi", "Tales of the Empire", "Skeleton Crew", "Star Wars: Rebels", "Star Wars: Resistance", "Star Wars: Visions"], localKeys: ["star wars", "mandalorian", "boba", "obi-wan", "andor", "ahsoka", "acolyte", "skeleton", "clone", "bad batch", "rogue one", "solo", "rebels", "visions"], max: 25 },
+    "🦸‍♂️ Marvel Cinematic Universe": { type: "keyword", id: "180547", localKeys: ["marvel", "avengers", "iron man", "captain america", "thor", "black panther", "guardians", "ant-man", "doctor strange", "spider-man", "wanda", "wandavision", "loki", "falcon", "hawkeye", "black widow", "moon knight", "secret invasion", "daredevil", "punisher", "defenders", "x-men", "wolverine", "deadpool", "venom", "thunderbolts", "fantastiques"], max: 45 },
+    "🦇 DC Universe": { type: "company", id: "429|9993|128064|114152", mustContain: ["batman", "superman", "wonder", "justice", "aquaman", "flash", "joker", "suicide", "harley", "peacemaker", "arrow", "gotham", "supergirl", "titans", "doom", "black adam", "shazam", "blue beetle", "watchmen", "constantine", "krypton", "smallville", "dark knight", "man of steel", "catwoman", "lucifer", "sandman", "swamp thing", "penguin", "lantern", "lois", "clark", "dc's", "dc ", "batwoman", "batgirl", "stargirl", "birds of prey", "jonah hex", "static shock", "pennyworth", "super friends", "superboy", "v pour vendetta", "v for vendetta", "creature commandos", "waller", "authority", "booster gold", "izombie", "sweet tooth", "preacher"], localKeys: ["batman", "superman", "wonder", "justice", "aquaman", "flash", "joker", "suicide", "harley", "peacemaker", "arrow", "gotham", "supergirl", "titans", "doom", "black adam", "shazam", "birds of prey"], max: 50 },
+    "🪄 Harry Potter": { type: "collections", ids: [1241, 435058], localKeys: ["harry potter", "fantastic beasts", "animaux fantastiques"], max: 11 },
+    "💍 Terre du Milieu": { type: "collections", ids: [119, 121938], extraQueries: ["The Lord of the Rings: The Rings of Power"], localKeys: ["lord of the rings", "hobbit", "seigneur des anneaux", "rings of power", "anneaux de pouvoir"], max: 7 },
+    "🦖 Jurassic Park": { type: "collections", ids: [328], extraQueries: ["Jurassic World Camp Cretaceous", "Jurassic World: Chaos Theory"], localKeys: ["jurassic"], max: 6 },
+    "💊 The Matrix": { type: "collections", ids: [2344], localKeys: ["matrix"], max: 4 },
+    "🧸 Toy Story": { type: "collections", ids: [10194], localKeys: ["toy story", "buzz", "lightyear"], max: 5 },
+    "🪐 Avatar": { type: "collections", ids: [87096], localKeys: ["avatar"], max: 5 },
+    "🍸 James Bond": { type: "collections", ids: [645], localKeys: ["james bond", "007", "casino royale", "skyfall", "spectre", "no time to die", "quantum of solace", "goldeneye"], max: 25 },
+    "🤠 Indiana Jones": { type: "collections", ids: [84], localKeys: ["indiana jones"], max: 5 },
+    "🤖 Transformers": { type: "collections", ids: [528], localKeys: ["transformers", "bumblebee", "rise of the beasts"], max: 7 },
+    "👽 Alien & Predator": { type: "collections", ids: [8091, 313, 93035], localKeys: ["alien", "prometheus", "predator", "prey", "romulus"], max: 13 },
+    "🦾 Terminator": { type: "collections", ids: [525], localKeys: ["terminator"], max: 6 },
+    "🥊 Rocky & Creed": { type: "collections", ids: [1575, 529893], localKeys: ["rocky", "creed"], max: 9 },
+    "🏎️ Fast & Furious": { type: "collections", ids: [9485], localKeys: ["fast & furious", "fast and furious", "hobbs & shaw"], max: 11 },
+    "🏴‍☠️ Pirates des Caraïbes": { type: "collections", ids: [295], localKeys: ["pirates of the caribbean", "pirates des caraïbes"], max: 5 },
+    "🦍 Planète des Singes": { type: "collections", ids: [1722, 1720], localKeys: ["planet of the apes", "planète des singes"], max: 10 },
+    "🧙‍♂️ The Witcher": { type: "queries", queries: ["The Witcher", "The Witcher: Blood Origin"], localKeys: ["witcher"], max: 3 },
+    "🧟‍♂️ The Walking Dead": { type: "queries", queries: ["The Walking Dead", "Fear the Walking Dead", "The Walking Dead: Dead City", "The Walking Dead: Daryl Dixon", "The Walking Dead: The Ones Who Live", "The Walking Dead: World Beyond", "Tales of the Walking Dead"], localKeys: ["walking dead", "daryl dixon", "dead city", "ones who live"], max: 7 },
+    "🐉 Game of Thrones": { type: "queries", queries: ["Game of Thrones", "House of the Dragon", "A Knight of the Seven Kingdoms"], localKeys: ["game of thrones", "house of the dragon"], max: 2 },
+    "🕵️‍♂️ Mission: Impossible": { type: "collections", ids: [87359], localKeys: ["mission: impossible", "mission impossible"], max: 8 }
+  };
+

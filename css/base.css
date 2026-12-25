@@ -1,0 +1,29 @@
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Inter:wght@300;500;700&family=Mountains+of+Christmas:wght@700&display=swap');
+
+  :root {
+    --bg-dark: #05050a;
+    --bg-radial-center: #0a0a16;
+    --neon-blue: #00f3ff;
+    --neon-blue-rgb: 0, 243, 255;
+    --neon-pink: #ff00ea;
+    --neon-pink-rgb: 255, 0, 234;
+    --glass-bg: rgba(15, 15, 25, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --surface-card: rgba(14, 15, 28, 0.85);
+    --surface-card-alt: rgba(18, 18, 34, 0.82);
+    --surface-modal: rgba(12, 12, 24, 0.92);
+    --surface-modal-2: rgba(22, 8, 30, 0.92);
+    --surface-dropdown: rgba(10, 10, 22, 0.98);
+    --text-main: #e0e6ed;
+    --gold: #ffd700;
+    --gold-rgb: 255, 215, 0;
+    --silver: #c0c0c0;
+    --bronze: #cd7f32;
+    --success: #00ff73;
+    --success-rgb: 0, 255, 115;
+    --danger: #ff003c;
+    --danger-rgb: 255, 0, 60;
+    --radar-accent: #00ff73;
+    --radar-accent-rgb: 0, 255, 115;
+  }
+

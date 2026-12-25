@@ -1,0 +1,295 @@
+  /* =========================================================================
+     THÈME MAGIE DE NOËL 100% IMMERSIF (GIVRE, GUIRLANDES, NEIGE, TRAÎNEAU, OR)
+     ========================================================================= */
+  body.theme-christmas {
+    --bg-dark: #07160f;
+    --bg-radial-center: #0e2e1f;
+    --neon-blue: #ff2a55;
+    --neon-blue-rgb: 255, 42, 85;
+    --neon-pink: #00ff88;
+    --neon-pink-rgb: 0, 255, 136;
+    --glass-bg: rgba(10, 28, 19, 0.78);
+    --glass-border: rgba(255, 215, 0, 0.38);
+    --surface-card: rgba(11, 31, 21, 0.88);
+    --surface-card-alt: rgba(15, 38, 26, 0.86);
+    --surface-modal: rgba(8, 24, 16, 0.95);
+    --surface-modal-2: rgba(34, 10, 16, 0.95);
+    --surface-dropdown: rgba(8, 24, 16, 0.98);
+    --gold: #ffd700;
+    --gold-rgb: 255, 215, 0;
+    --success: #00ff88;
+    --success-rgb: 0, 255, 136;
+    --danger: #ff3b5c;
+    --danger-rgb: 255, 59, 92;
+    --radar-accent: #ffd700;
+    --radar-accent-rgb: 255, 215, 0;
+  }
+  body.theme-christmas .bg-animation {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 42, 85, 0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 15% 85%, rgba(0, 255, 136, 0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 80%, rgba(255, 215, 0, 0.22) 0%, transparent 50%),
+      radial-gradient(circle at center, #0e2e1f 0%, #030a06 100%);
+  }
+  body.theme-christmas .orb-1 { background: #ff1e42; opacity: 0.55; filter: blur(70px); }
+  body.theme-christmas .orb-2 { background: #00e676; opacity: 0.48; filter: blur(75px); }
+
+  /* Aurore boréale de Noël */
+  .xmas-aurora {
+    display: none;
+    position: fixed;
+    top: -15%;
+    left: -10%;
+    width: 120vw;
+    height: 48vh;
+    background: linear-gradient(120deg, rgba(0,255,136,0.18), rgba(255,42,85,0.22), rgba(255,215,0,0.2), rgba(0,243,255,0.15));
+    filter: blur(55px);
+    pointer-events: none;
+    z-index: 0;
+    animation: auroraWave 11s ease-in-out infinite alternate;
+  }
+  body.theme-christmas .xmas-aurora { display: block; }
+  @keyframes auroraWave {
+    0% { transform: translateX(-4%) skewY(-3deg) scaleY(1); opacity: 0.65; }
+    50% { transform: translateX(3%) skewY(2deg) scaleY(1.18); opacity: 0.95; }
+    100% { transform: translateX(-2%) skewY(-2deg) scaleY(0.95); opacity: 0.75; }
+  }
+
+  /* Guirlande lumineuse animée en haut de l'écran */
+  .xmas-garland-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 28px;
+    z-index: 1500;
+    pointer-events: none;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border-top: 3px solid #165b33;
+    box-shadow: 0 2px 12px rgba(0, 255, 136, 0.25);
+  }
+  body.theme-christmas .xmas-garland-bar { display: flex; }
+  .xmas-bulb {
+    width: 11px;
+    height: 16px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    margin-top: 2px;
+    position: relative;
+    animation: bulbTwinkle 1.4s infinite alternate ease-in-out;
+  }
+  .xmas-bulb::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 3px;
+    width: 5px;
+    height: 4px;
+    background: #222;
+    border-radius: 2px;
+  }
+  .xmas-bulb.b-red { background: #ff2a55; box-shadow: 0 0 12px #ff2a55, 0 0 24px #ff2a55; }
+  .xmas-bulb.b-gold { background: #ffd700; box-shadow: 0 0 12px #ffd700, 0 0 24px #ffd700; animation-delay: 0.35s; }
+  .xmas-bulb.b-green { background: #00ff88; box-shadow: 0 0 12px #00ff88, 0 0 24px #00ff88; animation-delay: 0.7s; }
+  .xmas-bulb.b-blue { background: #00f3ff; box-shadow: 0 0 12px #00f3ff, 0 0 24px #00f3ff; animation-delay: 1.05s; }
+  @keyframes bulbTwinkle {
+    0% { opacity: 0.45; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.12); }
+  }
+
+  /* Traîneau du Père Noël traversant le ciel */
+  .xmas-sleigh-runner {
+    display: none;
+    position: fixed;
+    top: 11vh;
+    left: -260px;
+    font-size: 26px;
+    z-index: 3;
+    pointer-events: none;
+    white-space: nowrap;
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.85));
+    animation: sleighFly 24s linear infinite;
+  }
+  body.theme-christmas .xmas-sleigh-runner { display: block; }
+  @keyframes sleighFly {
+    0% { transform: translateX(-280px) translateY(0px) rotate(-3deg); opacity: 0; }
+    6% { opacity: 1; }
+    25% { transform: translateX(30vw) translateY(-18px) rotate(2deg); }
+    50% { transform: translateX(65vw) translateY(8px) rotate(-2deg); }
+    75% { transform: translateX(95vw) translateY(-14px) rotate(3deg); opacity: 1; }
+    100% { transform: translateX(125vw) translateY(0px) rotate(0deg); opacity: 0; }
+  }
+
+  /* Décorations de coins fixes (Sapins, Cadeaux, Canne à sucre) */
+  .xmas-corner-deco {
+    display: none;
+    position: fixed;
+    bottom: 12px;
+    z-index: 4;
+    pointer-events: none;
+    font-size: 34px;
+    filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.55));
+    animation: decoBounce 3.2s ease-in-out infinite alternate;
+  }
+  body.theme-christmas .xmas-corner-deco { display: flex; align-items: flex-end; gap: 6px; }
+  .xmas-corner-left { left: 16px; }
+  .xmas-corner-right { right: 16px; animation-delay: 1.4s; }
+  @keyframes decoBounce {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-6px) scale(1.06); }
+  }
+
+  /* Titre & Panneaux enneigés / givrés en mode Noël */
+  body.theme-christmas header {
+    padding-top: 42px;
+    background: linear-gradient(180deg, rgba(16, 42, 28, 0.88) 0%, transparent 100%);
+  }
+  body.theme-christmas h1 {
+    font-family: 'Mountains of Christmas', 'Rajdhani', cursive;
+    letter-spacing: 6px;
+    color: #fff8dc;
+    text-shadow: 0 0 12px #ff2a55, 0 0 26px #ffd700, 0 0 42px #00ff88;
+  }
+  body.theme-christmas h1::before { content: '🎅 '; font-size: 0.72em; vertical-align: middle; }
+  body.theme-christmas h1::after { content: ' 🎄'; font-size: 0.72em; vertical-align: middle; }
+
+  body.theme-christmas .glass-panel {
+    border: 1px solid rgba(255, 215, 0, 0.42);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.55),
+      inset 0 3px 0 rgba(255, 255, 255, 0.55),
+      0 0 22px rgba(255, 42, 85, 0.16);
+  }
+  body.theme-christmas .glass-panel::after {
+    content: '❄️';
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 15px;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+  body.theme-christmas .tab-btn {
+    border-color: rgba(255, 215, 0, 0.35);
+  }
+  body.theme-christmas .tab-btn:hover,
+  body.theme-christmas .tab-btn.active {
+    background: linear-gradient(135deg, rgba(255, 42, 85, 0.25), rgba(0, 255, 136, 0.2));
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.45);
+  }
+  body.theme-christmas .btn-submit {
+    background: linear-gradient(90deg, #ff2a55, #d4af37, #00c853);
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+  }
+  body.theme-christmas .card-container:hover .card {
+    filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.65));
+  }
+
+  /* =========================================================================
+     🎄 REDESIGN SPÉCIAL NOËL : RADAR, INCUBATEUR (CAPSULE MAGIQUE) & WISHLIST
+     ========================================================================= */
+  body.theme-christmas .tab-btn.btn-radar {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+  }
+  body.theme-christmas .tab-btn.btn-radar:hover,
+  body.theme-christmas .tab-btn.btn-radar.active {
+    background: linear-gradient(135deg, rgba(255, 42, 85, 0.26), rgba(0, 255, 136, 0.24));
+    border-color: var(--gold);
+    color: #fff8dc;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.55);
+  }
+  body.theme-christmas .radar-card,
+  body.theme-christmas .radar-series-card {
+    border-color: rgba(255, 215, 0, 0.34);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.38);
+  }
+  body.theme-christmas .radar-card:hover,
+  body.theme-christmas .radar-series-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 10px 26px rgba(255, 215, 0, 0.35), 0 0 18px rgba(255, 42, 85, 0.28);
+  }
+  body.theme-christmas .radar-chip-btn {
+    border-color: rgba(255, 215, 0, 0.28);
+    background: rgba(7, 22, 15, 0.72);
+  }
+  body.theme-christmas .radar-chip-btn.active {
+    background: linear-gradient(90deg, rgba(255, 42, 85, 0.32), rgba(255, 215, 0, 0.26));
+    border-color: var(--gold);
+    color: #fff8dc;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.4);
+  }
+  body.theme-christmas .pill-soon {
+    background: linear-gradient(90deg, #ff2a55, #ffd700);
+    color: #fff;
+  }
+  body.theme-christmas .pill-upcoming {
+    background: linear-gradient(90deg, #00c853, #ffd700);
+    color: #05150c;
+  }
+  body.theme-christmas .pill-affinity {
+    background: linear-gradient(90deg, #ff2a55, #d4af37, #00c853);
+    color: #fff;
+  }
+  /* Incubateur transformé en Capsule Cadeau / Boule à Neige Magique */
+  body.theme-christmas .incubator-modal {
+    border: 2px solid rgba(255, 215, 0, 0.55);
+    box-shadow: 0 0 55px rgba(255, 42, 85, 0.28), inset 0 3px 0 rgba(255, 255, 255, 0.45);
+  }
+  body.theme-christmas .incubator-pod.charging {
+    background: linear-gradient(180deg, rgba(255, 42, 85, 0.16) 0%, rgba(10, 28, 19, 0.94) 32%, rgba(7, 22, 15, 0.96) 75%, rgba(255, 215, 0, 0.18) 100%);
+    border-color: rgba(255, 215, 0, 0.65);
+    box-shadow: 0 0 36px rgba(255, 42, 85, 0.32), inset 0 0 26px rgba(255, 215, 0, 0.22);
+  }
+  body.theme-christmas .incubator-pod.charging::before,
+  body.theme-christmas .incubator-pod.charging::after {
+    background: var(--gold);
+    box-shadow: 0 0 16px var(--gold);
+  }
+  body.theme-christmas .incubator-pod.charging .incubator-laser {
+    background: linear-gradient(90deg, transparent, #ffd700, #ffffff, #ff2a55, transparent);
+    box-shadow: 0 0 16px #ffd700, 0 0 30px #ff2a55;
+  }
+  body.theme-christmas .incubator-pod.charging .inc-bubble {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.9);
+  }
+  body.theme-christmas .incubator-pod.charging .incubator-charge-fill {
+    background: linear-gradient(90deg, #ff2a55, #ffd700);
+    box-shadow: 0 0 14px #ffd700;
+  }
+  body.theme-christmas .incubator-pod.released {
+    border-color: var(--gold);
+    box-shadow: 0 0 42px rgba(0, 255, 136, 0.32), 0 0 24px rgba(255, 215, 0, 0.35);
+  }
+  body.theme-christmas .wishlist-modal {
+    border-color: rgba(255, 215, 0, 0.55);
+    box-shadow: 0 0 55px rgba(255, 42, 85, 0.25), inset 0 0 30px rgba(0, 255, 136, 0.14);
+  }
+  body.theme-christmas .wish-card {
+    border-color: rgba(255, 215, 0, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  }
+  body.theme-christmas .arcade-cabinet {
+    border-color: rgba(255, 215, 0, 0.35);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  }
+  body.theme-christmas .radar-cal-cell.has-items {
+    border-color: rgba(255, 215, 0, 0.45);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  }
+  body.theme-christmas .radar-cal-cell.is-today {
+    border-color: var(--gold);
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.5);
+  }
+  body.theme-christmas .radar-cal-weekday {
+    color: var(--gold);
+    border-color: rgba(255, 215, 0, 0.25);
+  }
+
