@@ -2256,7 +2256,8 @@
   <div class="selector-modal" style="max-width: 800px; height: auto; max-height: 85vh;">
     <div class="selector-header"><h2 style="font-family: 'Rajdhani'; color: var(--danger); text-transform: uppercase; margin: 0;">🛡️ Panneau de Contrôle Admin</h2></div>
     <p style="color: #aaa; font-size: 13px; text-align: center; margin-top: 0;">Gestion des comptes, récupération/changement des codes PIN, reset des scores et suppression des faux profils.</p>
-    <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
+    <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+      <button class="btn-sync" onclick="backupAllAccounts()" style="border-color: var(--gold); color: var(--gold); padding: 8px 16px; font-size: 12px; margin-bottom: 0;">💾 Sauvegarder tous les comptes</button>
       <button class="btn-sync" onclick="loadAdminUsersList()" style="border-color: var(--neon-blue); color: var(--neon-blue); padding: 8px 16px; font-size: 12px; margin-bottom: 0;">🔄 Rafraîchir la liste</button>
     </div>
     <div id="admin-users-list-container" style="overflow-y: auto; max-height: 50vh; text-align: left; padding: 5px;">
@@ -2273,6 +2274,17 @@
     <div class="selector-header"><h2 style="font-family: 'Rajdhani'; color: var(--neon-blue); text-transform: uppercase; margin: 0;">📢 Journal de Bord - Mises à Jour</h2></div>
     <div style="overflow-y: auto; text-align: left; padding: 10px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.85);">
       
+      <!-- VERSION 8.14 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
+        <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🛠️ v8.14 - Protection des Collections & Corrections</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Sauvegardes plus sûres, avec un message quand l'enregistrement en ligne échoue.</li>
+          <li>Les collections ne se mélangent plus quand on change de compte sur un même appareil.</li>
+          <li>Un souhait n'est retiré qu'une fois la carte réellement forgée.</li>
+          <li>Corrections du Radar (clic sur les conseils), des sagas et de la Machine Temporelle.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.13 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--gold); padding-left: 12px;">
         <h3 style="color: var(--gold); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🎄 v8.13 - Filtre Noël Assoupli (Titre + Synopsis) & Nettoyage UI</h3>
@@ -2558,7 +2570,7 @@
 <script>
   const API_KEY = 'fb195a905bf531daf7eb642dbf16c455'; 
   const OMDB_KEY = 'bb349eee';
-  const CURRENT_CHANGELOG_VERSION = 'v8.13';
+  const CURRENT_CHANGELOG_VERSION = 'v8.14';
 
   // --- INITIALISATION DE LA BASE DE DONNÉES CLOUD (FIREBASE) ---
   const firebaseConfig = {
@@ -2574,7 +2586,7 @@
 
   const SUPER_UNIVERSES = {
     "🌌 Star Wars": { type: "collections", ids: [10], extraQueries: ["The Mandalorian", "The Book of Boba Fett", "Obi-Wan Kenobi", "Andor", "Ahsoka", "The Acolyte", "The Bad Batch", "Star Wars: The Clone Wars", "Rogue One", "Solo", "Tales of the Jedi", "Tales of the Empire", "Skeleton Crew", "Star Wars: Rebels", "Star Wars: Resistance", "Star Wars: Visions"], localKeys: ["star wars", "mandalorian", "boba", "obi-wan", "andor", "ahsoka", "acolyte", "skeleton", "clone", "bad batch", "rogue one", "solo", "rebels", "visions"], max: 25 },
-    "🦸‍♂️ Marvel Cinematic Universe": { type: "keyword", id: "180547", localKeys: ["marvel", "avengers", "iron man", "captain america", "thor", "black panther", "guardians", "ant-man", "doctor strange", "spider-man", "wanda", "loki", "falcon", "hawkeye", "black widow", "moon knight", "secret invasion", "daredevil", "punisher", "defenders", "x-men", "wolverine", "deadpool", "venom", "thunderbolts", "fantastiques"], max: 45 },
+    "🦸‍♂️ Marvel Cinematic Universe": { type: "keyword", id: "180547", localKeys: ["marvel", "avengers", "iron man", "captain america", "thor", "black panther", "guardians", "ant-man", "doctor strange", "spider-man", "wanda", "wandavision", "loki", "falcon", "hawkeye", "black widow", "moon knight", "secret invasion", "daredevil", "punisher", "defenders", "x-men", "wolverine", "deadpool", "venom", "thunderbolts", "fantastiques"], max: 45 },
     "🦇 DC Universe": { type: "company", id: "429|9993|128064|114152", mustContain: ["batman", "superman", "wonder", "justice", "aquaman", "flash", "joker", "suicide", "harley", "peacemaker", "arrow", "gotham", "supergirl", "titans", "doom", "black adam", "shazam", "blue beetle", "watchmen", "constantine", "krypton", "smallville", "dark knight", "man of steel", "catwoman", "lucifer", "sandman", "swamp thing", "penguin", "lantern", "lois", "clark", "dc's", "dc ", "batwoman", "batgirl", "stargirl", "birds of prey", "jonah hex", "static shock", "pennyworth", "super friends", "superboy", "v pour vendetta", "v for vendetta", "creature commandos", "waller", "authority", "booster gold", "izombie", "sweet tooth", "preacher"], localKeys: ["batman", "superman", "wonder", "justice", "aquaman", "flash", "joker", "suicide", "harley", "peacemaker", "arrow", "gotham", "supergirl", "titans", "doom", "black adam", "shazam", "birds of prey"], max: 50 },
     "🪄 Harry Potter": { type: "collections", ids: [1241, 435058], localKeys: ["harry potter", "fantastic beasts", "animaux fantastiques"], max: 11 },
     "💍 Terre du Milieu": { type: "collections", ids: [119, 121938], extraQueries: ["The Lord of the Rings: The Rings of Power"], localKeys: ["lord of the rings", "hobbit", "seigneur des anneaux", "rings of power", "anneaux de pouvoir"], max: 7 },
@@ -2596,6 +2608,11 @@
     "🐉 Game of Thrones": { type: "queries", queries: ["Game of Thrones", "House of the Dragon", "A Knight of the Seven Kingdoms"], localKeys: ["game of thrones", "house of the dragon"], max: 2 },
     "🕵️‍♂️ Mission: Impossible": { type: "collections", ids: [87359], localKeys: ["mission: impossible", "mission impossible"], max: 8 }
   };
+
+  function matchesUniverse(text, keys) {
+    const hay = ` ${normalizeWords(text)} `;
+    return keys.some(kw => { const k = normalizeWords(kw); return hay.includes(` ${k} `) || hay.includes(` ${k}s `); });
+  }
 
   // VARIABLES GLOBALES
   let appSettings = JSON.parse(localStorage.getItem('thomasSettings_v74')) || {
@@ -2651,11 +2668,74 @@
     return movie.title === token || normalize(movie.title) === normalize(token);
   }
 
+  // --- PROTECTION DES DONNÉES (v8.14) ---
+  let cloudReady = false;   // aucune écriture Cloud tant que la sauvegarde en ligne n'a pas été lue
+  let changeCounter = 0;
+
+  function safeStore(key, value) {
+    try { localStorage.setItem(key, value); return true; }
+    catch (e) { showSyncWarning("⚠️ Stockage de l'appareil plein : pense à exporter un backup."); return false; }
+  }
+
+  function showSyncWarning(message) {
+    let box = document.getElementById('sync-warning');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'sync-warning';
+      box.style.cssText = 'position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:100000; width:max-content; max-width:92vw; padding:12px 18px; border-radius:12px; background:#2a0a12; border:1px solid #ff003c; color:#fff; font-size:13px; cursor:pointer;';
+      box.onclick = () => box.remove();
+      document.body.appendChild(box);
+    }
+    box.textContent = message + ' (cliquer pour fermer)';
+  }
+
+  function hideSyncWarning() { document.getElementById('sync-warning')?.remove(); }
+
+  function withTimeout(promise, ms = 10000) {
+    return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+  }
+
+  function hasLocalData() {
+    return myMovies.length > 0 || myWishlist.length > 0 || Object.values(myTop3 || {}).some(list => (list || []).some(Boolean));
+  }
+
+  // Copie de secours avant tout remplacement de données sur l'appareil
+  function keepRescueCopy(owner, movies, top3, wishlist) {
+    safeStore('cinecards_secours_' + (owner || 'inconnu'), JSON.stringify({ date: new Date().toISOString(), movies, top3, wishlist }));
+  }
+
+  function resetAccountData() {
+    myMovies = [];
+    myTop3 = { Film: [null, null, null], Série: [null, null, null] };
+    myWishlist = [];
+    appSettings.unlockedSkins = ['default'];
+    appSettings.adminBypassSkins = [];
+    appSettings.activeSkin = 'default';
+    appSettings.highScores = { mystery: 0, chrono: 0, critic: 0 };
+  }
+
+  function clearLocalAccountData() {
+    for (let i = 1; i <= 74; i++) {
+      localStorage.removeItem('thomasMovieCollection_v' + i);
+      localStorage.removeItem('thomasTop3_v' + i);
+    }
+    localStorage.removeItem('thomasWishlist_v74');
+    localStorage.removeItem('cinecards_owner');
+    localStorage.removeItem('cinecards_unsynced');
+  }
+
+  function todayLocalStr(date = new Date()) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  // Encodage sûr pour un texte placé dans un onclick (gère les apostrophes)
+  function encodeArg(text) { return encodeURIComponent(text).replace(/'/g, '%27'); }
+
   // --- DÉMARRAGE ET CONNEXION CLOUD ---
   document.addEventListener("DOMContentLoaded", () => {
     for (let i = 74; i >= 1; i--) {
       let oldData = JSON.parse(localStorage.getItem('thomasMovieCollection_v' + i));
-      if (oldData && oldData.length > 0) {
+      if (oldData && (oldData.length > 0 || i === 74)) {
         myMovies = oldData; myTop3 = JSON.parse(localStorage.getItem('thomasTop3_v' + i)) || myTop3;
         break;
       }
@@ -2747,6 +2827,21 @@
     }
   };
 
+  window.backupAllAccounts = async function() {
+    try {
+      const [users, saves] = await Promise.all([db.collection('users').get(), db.collection('saves').get()]);
+      const accounts = {};
+      users.forEach(doc => { const { pin, ...profile } = doc.data(); accounts[doc.id] = { profile }; });
+      saves.forEach(doc => { (accounts[doc.id] = accounts[doc.id] || {}).save = doc.data(); });
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ date: new Date().toISOString(), accounts })], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url; link.download = `cine_cards_tous_les_comptes_${todayLocalStr()}.json`;
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    } catch (e) {
+      alert(`❌ Sauvegarde impossible : ${e.message}`);
+    }
+  };
+
   window.resetUserPin = async function(targetPseudo, currentPin) {
     const newPin = prompt(`🔑 Nouveau code secret (PIN) pour "${targetPseudo}" (3 caractères min.) :`, currentPin);
     if (newPin === null) return;
@@ -2831,23 +2926,44 @@
               if (docSnap.exists) {
                   const data = docSnap.data();
                   if (String(data.pin || '').trim() === pin) {
-                      const saveRef = db.collection('saves').doc(resolvedPseudo);
-                      const saveSnap = await saveRef.get();
-                      if (saveSnap.exists) {
-                          const saveData = saveSnap.data();
-                          if (saveData.moviesStr) myMovies = JSON.parse(saveData.moviesStr);
-                          if (saveData.top3Str) myTop3 = JSON.parse(saveData.top3Str);
-                          if (saveData.wishlistStr) myWishlist = JSON.parse(saveData.wishlistStr);
+                      const saveSnap = await db.collection('saves').doc(resolvedPseudo).get();
+                      // Ancien format : la collection était rangée dans la fiche utilisateur
+                      const saveData = saveSnap.exists ? saveSnap.data() : (data.moviesStr ? data : null);
+                      const cloud = {};
+                      if (saveData) {
+                          if (saveData.moviesStr) cloud.movies = JSON.parse(saveData.moviesStr);
+                          if (saveData.top3Str) cloud.top3 = JSON.parse(saveData.top3Str);
+                          if (saveData.wishlistStr) cloud.wishlist = JSON.parse(saveData.wishlistStr);
+                      }
+
+                      const owner = localStorage.getItem('cinecards_owner') || appSettings.pseudo;
+                      let keepLocal = false;
+                      if (owner && owner !== resolvedPseudo) {
+                          if (hasLocalData()) keepRescueCopy(owner, myMovies, myTop3, myWishlist);
+                          resetAccountData();
+                      } else if (localStorage.getItem('cinecards_unsynced') === resolvedPseudo && saveData) {
+                          keepLocal = confirm("Des changements faits sur cet appareil n'ont pas été enregistrés en ligne.\n\nOK = garder la version de CET APPAREIL\nAnnuler = reprendre la version EN LIGNE");
+                          if (keepLocal) keepRescueCopy(resolvedPseudo + '_en_ligne', cloud.movies, cloud.top3, cloud.wishlist);
+                          else keepRescueCopy(resolvedPseudo, myMovies, myTop3, myWishlist);
+                      }
+
+                      if (saveData && !keepLocal) {
+                          if (cloud.movies) myMovies = cloud.movies;
+                          if (cloud.top3) myTop3 = cloud.top3;
+                          if (cloud.wishlist) myWishlist = cloud.wishlist;
                           if (Array.isArray(saveData.unlockedSkins)) appSettings.unlockedSkins = saveData.unlockedSkins;
                           if (Array.isArray(saveData.adminBypassSkins)) appSettings.adminBypassSkins = saveData.adminBypassSkins;
                           if (saveData.activeSkin) appSettings.activeSkin = saveData.activeSkin;
+                          localStorage.removeItem('cinecards_unsynced');
                       }
+                      cloudReady = true;
                       
                       appSettings.pseudo = resolvedPseudo;
                       appSettings.pin = data.pin;
                       document.getElementById('login-pseudo').value = resolvedPseudo;
                       appSettings.highScores = { mystery: data.hsMystery||0, chrono: data.hsChrono||0, critic: data.hsCritic||0 };
-                      if (data.moviesStr) { await syncProfileToCloud(true); } 
+                      safeStore('cinecards_owner', resolvedPseudo);
+                      if (keepLocal || (!saveSnap.exists && data.moviesStr)) { await syncProfileToCloud(true); }
                       finishLogin(`Connecté en tant que ${resolvedPseudo} ! Chargement...`);
                   } else {
                       status.innerText = `❌ Mot de passe incorrect pour "${resolvedPseudo}" !`;
@@ -2865,15 +2981,32 @@
                   document.getElementById('btn-login').disabled = false;
                   document.getElementById('btn-register').disabled = false;
               } else {
+                  const owner = localStorage.getItem('cinecards_owner') || appSettings.pseudo;
+                  if (hasLocalData()) {
+                      const importLocal = !owner && confirm("Des cartes sont déjà présentes sur cet appareil.\n\nOK = les mettre dans ce nouveau compte\nAnnuler = démarrer avec une collection vide");
+                      if (!importLocal) { keepRescueCopy(owner, myMovies, myTop3, myWishlist); resetAccountData(); }
+                  } else {
+                      resetAccountData();
+                  }
                   appSettings.pseudo = pseudoInput; appSettings.pin = pin;
-                  await syncProfileToCloud(true);
-                  finishLogin("✅ Nouveau compte créé avec succès !");
+                  cloudReady = true;
+                  safeStore('cinecards_owner', pseudoInput);
+                  saveDataLocalOnly();
+                  const created = await syncProfileToCloud(true);
+                  finishLogin(created ? "✅ Nouveau compte créé avec succès !" : "⚠️ Compte pas encore enregistré en ligne.");
               }
           }
       } catch(e) {
           console.error("Erreur Firebase:", e);
-          status.innerText = "Erreur réseau. Joue en local pour le moment.";
+          const owner = localStorage.getItem('cinecards_owner') || appSettings.pseudo;
+          if (owner && normalize(owner) !== normalize(pseudoInput)) {
+              status.innerText = "❌ Erreur réseau : impossible de changer de compte pour le moment.";
+              document.getElementById('btn-login').disabled = false;
+              document.getElementById('btn-register').disabled = false;
+              return;
+          }
           finishLogin("Mode hors ligne activé.");
+          showSyncWarning("Hors ligne : les changements restent sur cet appareil. Recharge la page quand le réseau revient.");
       }
   };
 
@@ -2925,33 +3058,44 @@
       }, 600);
   }
 
-  window.logout = function() {
+  window.logout = async function() {
+      if (saveCloudTimeout) { clearTimeout(saveCloudTimeout); saveCloudTimeout = null; }
+      const saved = await syncProfileToCloud(true);
+      if (saved) {
+          clearLocalAccountData();
+          resetAccountData();
+      } else if (!confirm("La sauvegarde en ligne a échoué.\nSe déconnecter quand même ? Tes données restent sur cet appareil.")) {
+          return;
+      }
       appSettings.pseudo = ""; appSettings.pin = "";
-      localStorage.setItem('thomasSettings_v74', JSON.stringify(appSettings));
+      safeStore('thomasSettings_v74', JSON.stringify(appSettings));
       window.location.reload();
   };
 
   function saveDataLocalOnly() {
-      localStorage.setItem('thomasMovieCollection_v74', JSON.stringify(myMovies));
-      localStorage.setItem('thomasTop3_v74', JSON.stringify(myTop3));
-      localStorage.setItem('thomasWishlist_v74', JSON.stringify(myWishlist));
-      localStorage.setItem('thomasSettings_v74', JSON.stringify(appSettings));
+      safeStore('thomasMovieCollection_v74', JSON.stringify(myMovies));
+      safeStore('thomasTop3_v74', JSON.stringify(myTop3));
+      safeStore('thomasWishlist_v74', JSON.stringify(myWishlist));
+      safeStore('thomasSettings_v74', JSON.stringify(appSettings));
   }
 
   function scheduleCloudSync() {
+      changeCounter++;
+      if (appSettings.pseudo) safeStore('cinecards_unsynced', appSettings.pseudo);
       if (saveCloudTimeout) clearTimeout(saveCloudTimeout);
       saveCloudTimeout = setTimeout(() => {
+          saveCloudTimeout = null;
           syncProfileToCloud(true);
       }, 1500);
   }
 
   function saveMoviesOnlyFast() {
-      localStorage.setItem('thomasMovieCollection_v74', JSON.stringify(myMovies));
+      safeStore('thomasMovieCollection_v74', JSON.stringify(myMovies));
       scheduleCloudSync();
   }
 
   function saveWishlistFast(reRenderGrid = false) {
-      localStorage.setItem('thomasWishlist_v74', JSON.stringify(myWishlist));
+      safeStore('thomasWishlist_v74', JSON.stringify(myWishlist));
       updateWishlistCounters();
       if (reRenderGrid && document.getElementById('wishlist-overlay').classList.contains('show')) {
           renderWishlistGrid();
@@ -2965,8 +3109,17 @@
       scheduleCloudSync();
   }
 
+  // Envoie immédiatement la sauvegarde en attente si l'onglet est fermé ou masqué
+  document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && saveCloudTimeout) {
+          clearTimeout(saveCloudTimeout); saveCloudTimeout = null;
+          syncProfileToCloud(true);
+      }
+  });
+
   async function syncProfileToCloud(includeMovies = false) {
-      if (!appSettings.pseudo || !appSettings.pin) return;
+      if (!appSettings.pseudo || !appSettings.pin || !cloudReady) return false;
+      const sentVersion = changeCounter;
       
       let totalMinutes = 0;
       myMovies.forEach(m => { 
@@ -2992,8 +3145,8 @@
       };
 
       try {
-          await db.collection('users').doc(appSettings.pseudo).set(payloadStats, { merge: true });
-          if(includeMovies) {
+          // La collection est écrite AVANT d'effacer les anciens champs de la fiche utilisateur
+          if (includeMovies) {
               let payloadSave = {
                 moviesStr: JSON.stringify(myMovies),
                 top3Str: JSON.stringify(myTop3),
@@ -3002,9 +3155,22 @@
                 adminBypassSkins: appSettings.adminBypassSkins || [],
                 activeSkin: appSettings.activeSkin || 'default'
               };
-              await db.collection('saves').doc(appSettings.pseudo).set(payloadSave, { merge: true });
+              const size = new Blob(Object.values(payloadSave).map(v => JSON.stringify(v))).size;
+              await withTimeout(db.collection('saves').doc(appSettings.pseudo).set(payloadSave, { merge: true }));
+              if (size > 850000) showSyncWarning("⚠️ Ta sauvegarde approche la taille maximale (1 Mo). Exporte un backup.");
+              else hideSyncWarning();
+          } else {
+              delete payloadStats.moviesStr;
+              delete payloadStats.top3Str;
           }
-      } catch(e) {}
+          await withTimeout(db.collection('users').doc(appSettings.pseudo).set(payloadStats, { merge: true }));
+          if (includeMovies && sentVersion === changeCounter) localStorage.removeItem('cinecards_unsynced');
+          return true;
+      } catch(e) {
+          console.error("Erreur de sauvegarde Cloud:", e);
+          showSyncWarning("❌ Sauvegarde en ligne impossible. Exporte un backup depuis l'onglet Gestion.");
+          return false;
+      }
   }
 
   window.loadGlobalLeaderboard = async function() {
@@ -3146,7 +3312,10 @@
     reader.onload = function(e) {
       try {
         const importedData = JSON.parse(e.target.result);
-        if (importedData.movies) {
+        if (!Array.isArray(importedData.movies)) { alert("❌ Ce fichier n'est pas un backup Ciné Cards."); return; }
+        if (!confirm(`Remplacer ta collection (${myMovies.length} cartes) par le backup (${importedData.movies.length} cartes) ?`)) return;
+        keepRescueCopy(appSettings.pseudo, myMovies, myTop3, myWishlist);
+        {
           myMovies = importedData.movies;
           if (importedData.top3) myTop3 = importedData.top3;
           if (Array.isArray(importedData.wishlist)) myWishlist = importedData.wishlist;
@@ -4060,9 +4229,6 @@
     const item = myWishlist.find(w => w.uid === uid);
     if (!item) return;
 
-    myWishlist = myWishlist.filter(w => w.uid !== uid);
-    saveWishlistFast(false);
-
     closeWishlistModal();
     switchTab('gestion');
 
@@ -4257,8 +4423,7 @@
           
           bestResult = searchData.results.find(r => r.media_type === targetMediaType && (r.poster_path && movie.poster && movie.poster.includes(r.poster_path)))
             || searchData.results.find(r => r.media_type === targetMediaType && normalize(r.title || r.name) === cleanTitleNorm && (r.release_date || r.first_air_date || '').startsWith(movie.year))
-            || searchData.results.find(r => r.media_type === targetMediaType && normalize(r.title || r.name) === cleanTitleNorm)
-            || searchData.results.find(r => r.media_type === 'movie' || r.media_type === 'tv');
+            || searchData.results.find(r => r.media_type === targetMediaType && normalize(r.title || r.name) === cleanTitleNorm);
         }
 
         if (bestResult) {
@@ -4472,7 +4637,7 @@
         const badgeStyle = isMovie ? 'background:rgba(var(--neon-blue-rgb),0.15); color:var(--neon-blue); border:1px solid var(--neon-blue);' : 'background:rgba(var(--neon-pink-rgb),0.15); color:var(--neon-pink); border:1px solid var(--neon-pink);';
         const badgeLabel = isMovie ? '🎬 Film' : '📺 Série';
         const encodedT = encodeURIComponent(t).replace(/'/g, "%27");
-        const safeDir = (item.directorName || 'Inconnu').replace(/'/g, "\\'");
+        const safeDir = (item.directorName || 'Inconnu').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
         return `
           <div class="tmdb-live-item" onclick="selectTmdbLiveItem(${item.id}, '${item.media_type}', '${encodedT}', '${y}', '${safeDir}')">
@@ -4679,6 +4844,7 @@
         ? itemData.keywords.keywords.map(k => ({ id: k.id, name: k.name }))
         : [];
       const newMovie = { tmdbId: itemData.id, title: title, type: cardType, director: director, directorTotal: directorTotal, universe: universe, universeTotal: universeTotal, genre: itemData.genres.map(g => g.name).join(' / '), rarity: rarity, rating: rating.toFixed(1), poster: itemData.poster_path ? `https://image.tmdb.org/t/p/w500${itemData.poster_path}` : 'https://via.placeholder.com/500x750/0a0a16/00f3ff?text=Image+Manquante', year: year, unlockDate: unlockDate, quote: itemData.tagline || "Une œuvre mémorable.", awards: awards, runtime: runtimeMinutes, synopsis: itemData.overview || "Synopsis non disponible.", userNote: "", seasonsData: seasonsData, watchedEpisodes: watchedEpisodes, episodeRuntime: episodeRuntime, tmdbKeywords: extractedKeywords };
+      myWishlist = myWishlist.filter(w => !(w.tmdbId === newMovie.tmdbId && w.type === newMovie.type));
       myMovies.unshift(newMovie); recentlyAddedKey = getMovieUniqueKey(newMovie); this.reset(); clearSelectedTmdbTarget(); saveData();
       if (!appSettings.skipAnimation) { if (mediaType === 'movie') document.querySelectorAll('.tab-btn')[2].click(); else document.querySelectorAll('.tab-btn')[3].click(); } 
       else { const originalText = submitBtn.innerText; submitBtn.innerText = `✅ Ajouté : ${title} (${year})`; submitBtn.style.background = "#28a745"; setTimeout(() => { submitBtn.innerText = originalText; submitBtn.style.background = ""; }, 2000); }
@@ -5101,7 +5267,7 @@
 
   function updateCollectionsTab() {
     const uniMap = {}; const dirMap = {};
-    myMovies.forEach(m => { let assignedUniverse = null; let assignedMax = 0; let searchString = ((m.universe || "") + " " + (m.title || "")).toLowerCase(); for (const [superName, data] of Object.entries(SUPER_UNIVERSES)) { if (data.localKeys.some(kw => searchString.includes(kw))) { assignedUniverse = superName; assignedMax = data.max; break; } } if (!assignedUniverse && m.universe) { assignedUniverse = m.universe.replace(' Collection', ''); assignedMax = m.universeTotal || 0; } if (assignedUniverse) { if (!uniMap[assignedUniverse]) { uniMap[assignedUniverse] = { count: 0, max: assignedMax }; } uniMap[assignedUniverse].count++; if (m.universeTotal > uniMap[assignedUniverse].max) { uniMap[assignedUniverse].max = m.universeTotal; } } if (m.director && m.director !== "Inconnu") { const dirs = m.director.split(', '); dirs.forEach(d => { const key = d.trim(); if (!dirMap[key]) dirMap[key] = { count: 0, total: m.directorTotal || 0 }; dirMap[key].count++; if (m.directorTotal > dirMap[key].total) dirMap[key].total = m.directorTotal; }); } });
+    myMovies.forEach(m => { let assignedUniverse = null; let assignedMax = 0; let searchString = ((m.universe || "") + " " + (m.title || "")).toLowerCase(); for (const [superName, data] of Object.entries(SUPER_UNIVERSES)) { if (matchesUniverse(searchString, data.localKeys)) { assignedUniverse = superName; assignedMax = data.max; break; } } if (!assignedUniverse && m.universe) { assignedUniverse = m.universe.replace(' Collection', ''); assignedMax = m.universeTotal || 0; } if (assignedUniverse) { if (!uniMap[assignedUniverse]) { uniMap[assignedUniverse] = { count: 0, max: assignedMax }; } uniMap[assignedUniverse].count++; if (m.universeTotal > uniMap[assignedUniverse].max) { uniMap[assignedUniverse].max = m.universeTotal; } } if (m.director && m.director !== "Inconnu") { const dirs = m.director.split(', '); dirs.forEach(d => { const key = d.trim(); if (!dirMap[key]) dirMap[key] = { count: 0, total: m.directorTotal || 0 }; dirMap[key].count++; if (m.directorTotal > dirMap[key].total) dirMap[key].total = m.directorTotal; }); } });
     let universesArray = []; for (const [name, data] of Object.entries(uniMap)) { let maxVal = SUPER_UNIVERSES[name] ? SUPER_UNIVERSES[name].max : data.max; if (appSettings.universeCounts && appSettings.universeCounts[name]) { maxVal = appSettings.universeCounts[name]; } let finalTotal = Math.max(data.count, maxVal); let percentage = Math.min(Math.round((data.count / finalTotal) * 100), 100); universesArray.push({ name, count: data.count, total: finalTotal, percentage }); }
     let directorsArray = []; for (const [name, data] of Object.entries(dirMap)) { let finalTotal = Math.max(data.total > 0 ? data.total : data.count, data.count); let percentage = Math.min(Math.round((data.count / finalTotal) * 100), 100); directorsArray.push({ name, count: data.count, total: finalTotal, percentage }); }
     const searchInput = document.getElementById('search-filter-collections'); const searchVal = normalize(searchInput ? searchInput.value : ""); if (searchVal) { universesArray = universesArray.filter(u => normalize(u.name).includes(searchVal)); directorsArray = directorsArray.filter(d => normalize(d.name).includes(searchVal)); }
@@ -5230,7 +5396,7 @@
           let belongs = false;
           if (conf) {
               let searchString = ((m.universe || "") + " " + (m.title || "")).toLowerCase();
-              if (conf.localKeys.some(kw => searchString.includes(kw))) belongs = true;
+              if (matchesUniverse(searchString, conf.localKeys)) belongs = true;
           } else { if (m.universe && m.universe.replace(' Collection', '') === universeName) belongs = true; }
           
           if (belongs) {
@@ -5334,10 +5500,18 @@
   // --- LOGIQUE DES MINI JEUX ARCADE (AVEC BOUTON REJOUER + ZÉRO ALERTE BLOQUANTE) ---
   // =========================================================================
   function checkArcadeAvailability() {
-    const arcadeContainer = document.getElementById('arcade-container');
-    if (myMovies.length < 4) {
-      arcadeContainer.innerHTML = `<div style="grid-column: 1 / -1; padding: 30px; border: 2px dashed rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); border-radius: 15px;">Pour allumer les bornes d'arcade, tu dois forger au moins 4 cartes dans ta collection.</div>`;
+    const container = document.getElementById('arcade-container');
+    let msg = document.getElementById('arcade-locked-msg');
+    if (!msg) {
+      msg = document.createElement('div');
+      msg.id = 'arcade-locked-msg';
+      msg.style.cssText = 'grid-column: 1 / -1; padding: 30px; border: 2px dashed rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); border-radius: 15px;';
+      msg.textContent = "Pour allumer les bornes d'arcade, tu dois forger au moins 4 cartes dans ta collection.";
+      container.appendChild(msg);
     }
+    const locked = myMovies.length < 4;
+    msg.style.display = locked ? 'block' : 'none';
+    container.querySelectorAll('.arcade-cabinet').forEach(el => { el.style.display = locked ? 'none' : ''; });
   }
 
   // --- JEU 1 : L'AFFICHE MYSTÈRE ---
@@ -5437,11 +5611,11 @@
     const offsets = [-7, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 7].sort(() => 0.5 - Math.random());
     for (let offset of offsets) {
       let candidate = realYear + offset;
-      if (candidate > 1950 && candidate <= 2030) yearSet.add(candidate);
+      if (candidate > 1880 && candidate <= new Date().getFullYear()) yearSet.add(candidate);
       if (yearSet.size === 4) break;
     }
-    while (yearSet.size < 4) {
-      yearSet.add(parseInt(validMovies[Math.floor(Math.random() * validMovies.length)].year));
+    for (let gap = 8; yearSet.size < 4; gap++) {
+      yearSet.add(realYear - gap);
     }
     const choices = Array.from(yearSet).sort(() => 0.5 - Math.random());
     const choicesContainer = document.getElementById('chrono-choices');
@@ -5652,7 +5826,7 @@
 
       const searchStr = ((m.universe || '') + ' ' + (m.title || '')).toLowerCase();
       for (const [uniName, conf] of Object.entries(SUPER_UNIVERSES)) {
-        if (conf.localKeys.some(kw => searchStr.includes(kw))) {
+        if (matchesUniverse(searchStr, conf.localKeys)) {
           activeUniverses.add(uniName);
         }
       }
@@ -5857,7 +6031,7 @@
   }
 
   function renderRadarAllZones(channel, dataObj) {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = todayLocalStr();
 
     let allMovies = dataObj.movies || [];
     let allSeries = (channel === 'cinema') ? [] : (dataObj.series || []);
@@ -5905,7 +6079,7 @@
     if (!grid || !monthLabel) return;
 
     const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
+    const todayStr = todayLocalStr(today);
 
     const showMovies = (currentRadarFormat === 'all' || currentRadarFormat === 'movie');
     const showSeries = (currentRadarChannel !== 'cinema') && (currentRadarFormat === 'all' || currentRadarFormat === 'tv');
@@ -5985,7 +6159,7 @@
             const isMovie = item.media_type === 'movie';
             const title = (item.title || item.name || 'Sans titre').replace(/"/g, '&quot;');
             const poster = `https://image.tmdb.org/t/p/w342${item.poster_path}`;
-            const ctxEnc = encodeURIComponent(item.defaultLocation || '');
+            const ctxEnc = encodeArg(item.defaultLocation || '');
             return `
               <div class="radar-cal-poster-card" style="background-image: url('${poster}');" title="${title}" onclick="openRadarIncubator(${item.id}, '${item.media_type}', '${dateKey}', '${ctxEnc}')">
                 <span class="radar-cal-poster-type">${isMovie ? '🎬' : '📺'}</span>
@@ -6179,7 +6353,7 @@
       });
 
       // B. Suites de tes sagas préférées (films ou spin-offs à venir que tu n'as pas encore)
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = todayLocalStr();
       const topUniverses = Array.from(taste.activeUniverses).slice(0, 4);
 
       await Promise.all(topUniverses.map(async uniName => {
@@ -6245,11 +6419,11 @@
 
       const wishStatus = isAlreadyOwnedOrWished(s.tmdbId, s.mediaType === 'movie' ? 'Film' : 'Série');
       const wishBtn = (!s.alreadyOwned && !wishStatus.wished)
-        ? `<button onclick="event.stopPropagation(); quickAddRadarToWishlist(${s.tmdbId}, '${s.mediaType}', '${encodeURIComponent(s.subText)}', this)" style="margin-top:6px; background:rgba(var(--neon-pink-rgb),0.15); border:1px solid var(--neon-pink); color:var(--neon-pink); border-radius:8px; padding:3px 8px; font-size:10px; font-weight:bold; cursor:pointer;">🌟 + Wishlist</button>`
+        ? `<button onclick="event.stopPropagation(); quickAddRadarToWishlist(${s.tmdbId}, '${s.mediaType}', '${encodeArg(s.subText)}', this)" style="margin-top:6px; background:rgba(var(--neon-pink-rgb),0.15); border:1px solid var(--neon-pink); color:var(--neon-pink); border-radius:8px; padding:3px 8px; font-size:10px; font-weight:bold; cursor:pointer;">🌟 + Wishlist</button>`
         : '';
 
       const safeAirDate = s.hasExactDate ? s.airDate : '';
-      const safeSubEnc = encodeURIComponent(s.subText || '');
+      const safeSubEnc = encodeArg(s.subText || '');
 
       return `
         <div class="radar-series-card ${s.kind === 'saga' ? 'saga-item' : ''}" onclick="openRadarIncubator(${s.tmdbId}, '${s.mediaType}', '${safeAirDate}', '${safeSubEnc}')">
@@ -6405,11 +6579,11 @@
       } else if (status.wished) {
         btnHtml = `<button class="btn-radar-wish in-wish" disabled>🌟 Dans ta Wishlist</button>`;
       } else {
-        const safeNote = encodeURIComponent(releaseDate ? `Sortie le ${formatFrenchDate(releaseDate)}` : (item.reason || 'Conseillé sur le Radar'));
+        const safeNote = encodeArg(releaseDate ? `Sortie le ${formatFrenchDate(releaseDate)}` : (item.reason || 'Conseillé sur le Radar'));
         btnHtml = `<button class="btn-radar-wish" onclick="event.stopPropagation(); quickAddRadarToWishlist(${item.id}, '${item.media_type}', '${safeNote}', this)">🌟 + Liste de Souhaits</button>`;
       }
 
-      const safeContextEnc = encodeURIComponent(item.reason || item.defaultLocation || '');
+      const safeContextEnc = encodeArg(item.reason || item.defaultLocation || '');
 
       return `
         <div class="radar-card" onclick="openRadarIncubator(${item.id}, '${item.media_type}', '${releaseDate}', '${safeContextEnc}')">
@@ -6543,7 +6717,7 @@
       } else if (status.wished) {
         actionBtnHtml = `<button class="btn-radar-wish in-wish" style="width:auto; padding:10px 20px;" disabled>🌟 Déjà dans ta Liste de Souhaits</button>`;
       } else {
-        const safeNote = encodeURIComponent(rawDate ? `Sortie le ${formatFrenchDate(rawDate)}` : (contextLabel || 'Repéré sur le Radar'));
+        const safeNote = encodeArg(rawDate ? `Sortie le ${formatFrenchDate(rawDate)}` : (contextLabel || 'Repéré sur le Radar'));
         actionBtnHtml = `<button class="btn-radar-wish" style="width:auto; padding:10px 22px;" onclick="quickAddRadarToWishlist(${tmdbId}, '${mediaType}', '${safeNote}', this)">🌟 + Ajouter à la Wishlist</button>`;
       }
 
