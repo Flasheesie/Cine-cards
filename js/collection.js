@@ -47,6 +47,8 @@
 
     const htmlChunks = sortedMovies.map(item => {
       const movie = item.movie;
+      // Affiches plus légères sur petit écran
+      const thumb = window.matchMedia('(max-width: 760px)').matches ? String(movie.poster).replace('/t/p/w500/', '/t/p/w342/') : movie.poster;
       const index = item.originalIndex;
       const uniTag = movie.universe ? `<div class="universe-tag">${movie.universe.replace(' Collection', '')}</div>` : '';
       const isSerie = movie.type === 'Série';
@@ -63,7 +65,7 @@
           ? `<div class="episodes-badge" id="gallery-ep-badge-${index}" style="background:#ff4c4c;">À SYNCHRONISER</div>`
           : `<div class="episodes-badge" id="gallery-ep-badge-${index}">${prog.badgeText}</div>`;
       }
-      return `<div class="card-container ${animClass}" onclick="openModal(${index})"><div class="card"><div class="card-face card-front ${movie.rarity} ${isSerie ? 'in-progress' : ''}" style="background-image: url('${movie.poster}');">${badgeHTML}${epBadge}</div><div id="gallery-front-fill-${index}" class="card-face card-front ${movie.rarity}" style="background-image: url('${movie.poster}'); clip-path: inset(calc(100% - ${percentage}%) 0 0 0);">${badgeHTML}${epBadge}</div><div class="card-face card-back ${movie.rarity}"><h4>${movie.title}</h4><div class="info" style="text-align:center;">${uniTag}<p><span class="${typeClass}">${typeLabel}:</span> ${movie.director}</p><p><span>Année:</span> ${movie.year} <span class="rating-badge">★ ${movie.rating}</span></p><p><span>Genre:</span> ${movie.genre}</p></div><div class="unlock">🔓 <strong>Visionné le :</strong><br>${movie.unlockDate}</div></div></div></div>`;
+      return `<div class="card-container ${animClass}" onclick="openModal(${index})"><div class="card"><div class="card-face card-front ${movie.rarity} ${isSerie ? 'in-progress' : ''}" style="background-image: url('${thumb}');">${badgeHTML}${epBadge}</div><div id="gallery-front-fill-${index}" class="card-face card-front ${movie.rarity}" style="background-image: url('${thumb}'); clip-path: inset(calc(100% - ${percentage}%) 0 0 0);">${badgeHTML}${epBadge}</div><div class="card-face card-back ${movie.rarity}"><h4>${movie.title}</h4><div class="info" style="text-align:center;">${uniTag}<p><span class="${typeClass}">${typeLabel}:</span> ${movie.director}</p><p><span>Année:</span> ${movie.year} <span class="rating-badge">★ ${movie.rating}</span></p><p><span>Genre:</span> ${movie.genre}</p></div><div class="unlock">🔓 <strong>Visionné le :</strong><br>${movie.unlockDate}</div></div></div></div>`;
     });
 
     gallery.innerHTML = htmlChunks.join('');

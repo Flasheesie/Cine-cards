@@ -1,0 +1,98 @@
+/* CONFORT ET FLUIDITÉ SUR MOBILE (v8.17) — n'affecte pas l'affichage sur ordinateur */
+
+/* Écrans tactiles : moins d'effets lourds, pas de survol */
+@media (hover: none) {
+  .orb { animation: none; filter: none; opacity: 0.22; background: radial-gradient(circle, var(--neon-blue), transparent 70%); }
+  .orb-2 { background: radial-gradient(circle, var(--neon-pink), transparent 70%); }
+  body.theme-christmas .orb-1, body.theme-christmas .orb-2 { filter: none; opacity: 0.25; }
+  .xmas-aurora { animation: none; filter: none; opacity: 0.5; }
+  .glass-panel, .tab-btn, .icon-btn, .overlay, .tmdb-live-dropdown, .podium-dropdown, .wishlist-modal, .media-badge {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  button, [onclick] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+  /* Galeries : une seule face par carte (le retournement 3D sert au survol à la souris) */
+  .gallery .card-container, .gallery .card-container .card { perspective: none; transform-style: flat; transition: none; }
+  .gallery .card-container:hover .card { transform: none; }
+  .gallery .card-back { display: none; }
+  .gallery .card-face { backface-visibility: visible; box-shadow: none; }
+  .gallery .card-front { transition: none; }
+  .gallery .card-container { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+
+  /* Grande carte : un appui la retourne */
+  .modal-card-container:hover .card { transform: none; }
+  .modal-card-container.flipped .card { transform: rotateY(180deg); }
+
+  .podium-remove-btn { opacity: 1; }
+}
+
+/* Petits écrans : de l'air */
+@media (max-width: 760px) {
+  input[type="text"], input[type="password"], select, textarea { font-size: 16px !important; }
+  body.overlay-open { overflow: hidden; }
+
+  .tab-content { padding: 22px 12px; }
+  .glass-panel { padding: 18px 14px !important; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .collection-layout, .admin-container { gap: 18px; }
+  .collection-layout > * { min-width: 0; }
+  .form-section, .list-section, #tab-collections .glass-panel { min-width: 0 !important; }
+  .subnav { padding: 0 4px; }
+  .sidebar h3 { font-size: 15px; margin: 0 0 8px; padding-bottom: 6px; }
+  .filter-box h3 + input, .filter-box h3 + select { margin-bottom: 14px; }
+  .filter-box select { margin-bottom: 0; }
+
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .gallery .card-container { height: auto; aspect-ratio: 2 / 3; }
+
+  .movie-list-item { gap: 10px; }
+
+  /* Radar : les plateformes défilent sur une ligne */
+  .radar-toolbar-row { flex-direction: column; align-items: stretch; }
+  .radar-provider-bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; max-width: 100%; }
+  .radar-chip-btn { flex-shrink: 0; min-height: 38px; }
+  .radar-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+  /* Fenêtres : le haut reste toujours accessible */
+  .overlay { align-items: flex-start; padding: 68px 10px 24px; overscroll-behavior: contain; }
+  .overlay > :not(.overlay-close) { margin: auto; }
+  .overlay-close { top: 12px; right: 12px; }
+  #modal-content-area, #radar-incubator-content, #radar-day-content { width: 100%; }
+  .selector-modal { width: 100% !important; padding: 18px 12px; max-height: calc(100dvh - 92px) !important; }
+  .episodes-modal { width: 100%; height: calc(100dvh - 92px); padding: 14px 10px; }
+  .game-modal { max-height: none; }
+  .selector-header h2 { font-size: 22px !important; }
+  #episode-manager-title { font-size: 22px !important; }
+  .ep-btn { padding: 11px 8px; }
+  .selector-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .selector-item { height: auto; aspect-ratio: 2 / 3; }
+  .modal-container-box { padding: 0; }
+  .modal-wrapper { gap: 20px; align-items: center; }
+  .modal-card-container { width: min(310px, 100%); height: auto; aspect-ratio: 33 / 50; }
+  .modal-synopsis { max-height: none; }
+
+  /* Liste de souhaits : toute la fenêtre défile, les cartes gardent leur taille */
+  #wishlist-overlay { padding: 10px; }
+  #wishlist-overlay > .wishlist-modal { width: 100%; height: auto; margin: 0; padding: 16px 12px; overflow: visible; }
+  .wishlist-header { position: relative; }
+  .wishlist-header button { position: absolute; top: 0; right: 0; }
+  .wishlist-title-group h2 { font-size: 22px; padding-right: 46px; }
+  #wishlist-quick-add-box { width: 100% !important; max-width: none !important; }
+  .wishlist-controls-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #wish-filter-text, #wish-sort-mode { grid-column: 1 / -1; }
+  .wishlist-grid { flex: none; overflow: visible; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; padding: 0; }
+}
+
+@media (max-width: 760px) {
+  /* Blocs les uns sous les autres */
+  .admin-container, #tab-collections > div[style*="flex-wrap: wrap"] { flex-direction: column; align-items: stretch; }
+  .form-section, .list-section { flex: none; width: 100%; box-sizing: border-box; }
+  #tab-collections > div[style*="flex-wrap: wrap"] > .glass-panel { flex: none !important; }
+
+  .gallery .card-face { box-sizing: border-box; }
+  .selector-modal { overflow-y: auto; }
+  .selector-grid { grid-auto-rows: max-content; align-content: start; min-height: 240px; flex-shrink: 0; flex-basis: auto; max-height: 56dvh; }
+  .selector-item { width: 100%; }
+  #collection-binder-overlay .selector-modal { overflow: hidden; height: calc(100dvh - 92px) !important; }
+  .btn-roulette { white-space: normal; }
+}

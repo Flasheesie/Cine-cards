@@ -236,6 +236,8 @@
   function startSnowPhysics2D() {
     const canvas = document.getElementById('snow-physics-canvas');
     if (!canvas || snowPhysicsAnimId) return;
+    // Trop lourd pour un téléphone : on garde seulement les flocons animés
+    if (window.matchMedia('(hover: none)').matches) return;
     const ctx = canvas.getContext('2d');
     const resize = () => {
       canvas.width = window.innerWidth;
