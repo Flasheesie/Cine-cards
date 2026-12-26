@@ -1,5 +1,13 @@
 // Journal des mises à jour : ajouter la nouvelle version tout en haut.
 document.getElementById('changelog-list').innerHTML = String.raw`
+      <!-- VERSION 8.19 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
+        <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🃏 v8.19 - Trois Cartes par Rangée</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Sur téléphone, les collections affichent trois cartes par rangée.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.18 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
         <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🖼️ v8.18 - Cartes Entières sur Téléphone</h3>
