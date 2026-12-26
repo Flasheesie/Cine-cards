@@ -16,8 +16,10 @@
   .gallery .card-container:hover .card { transform: none; }
   .gallery .card-back { display: none; }
   .gallery .card-face { backface-visibility: visible; box-shadow: none; }
+  /* La carte et sa bordure colorée tiennent exactement dans leur case */
+  .gallery .card-container .card { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; }
+  .gallery .card-face { top: 0; left: 0; box-sizing: border-box; }
   .gallery .card-front { transition: none; }
-  .gallery .card-container { content-visibility: auto; contain-intrinsic-size: auto 260px; }
 
   /* Grande carte : un appui la retourne */
   .modal-card-container:hover .card { transform: none; }
@@ -89,7 +91,6 @@
   .form-section, .list-section { flex: none; width: 100%; box-sizing: border-box; }
   #tab-collections > div[style*="flex-wrap: wrap"] > .glass-panel { flex: none !important; }
 
-  .gallery .card-face { box-sizing: border-box; }
   .selector-modal { overflow-y: auto; }
   .selector-grid { grid-auto-rows: max-content; align-content: start; min-height: 240px; flex-shrink: 0; flex-basis: auto; max-height: 56dvh; }
   .selector-item { width: 100%; }
