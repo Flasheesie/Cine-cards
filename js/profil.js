@@ -110,10 +110,24 @@
     } else {
       box.innerHTML = `<h3>Ma vitrine (${MAX_VITRINE} cartes maximum)</h3>
         <button class="btn-submit" data-act="close">Terminé</button>
+        <input type="search" id="pf-search" placeholder="🔍 Chercher une carte..." autocomplete="off">
+        <p id="pf-none" hidden>Aucune carte trouvée.</p>
         <div class="pf-grid">${myMovies.map((m, i) => cardHTML(m, '', `data-act="toggle" data-id="${i}"`)).join('') || '<p>Ajoute d\'abord des cartes.</p>'}</div>`;
       markSelected();
     }
     box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  // Masque les cartes hors recherche, sans toucher à la sélection
+  function filterPicker(text) {
+    const wanted = normalize(text);
+    let found = 0;
+    document.querySelectorAll('#pf-picker [data-act="toggle"]').forEach(el => {
+      const match = !wanted || normalize(myMovies[el.dataset.id].title).includes(wanted);
+      el.parentElement.hidden = !match;
+      if (match) found++;
+    });
+    document.getElementById('pf-none').hidden = !wanted || found > 0;
   }
 
   function markSelected() {
@@ -168,6 +182,10 @@
       showSyncWarning('❌ Impossible de lire cette collection.');
     }
   }
+
+  document.getElementById('profil-content').addEventListener('input', e => {
+    if (e.target.id === 'pf-search') filterPicker(e.target.value);
+  });
 
   document.getElementById('profil-content').addEventListener('click', async e => {
     const el = e.target.closest('[data-act]');

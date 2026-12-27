@@ -1,5 +1,13 @@
 // Journal des mises à jour : ajouter la nouvelle version tout en haut.
 document.getElementById('changelog-list').innerHTML = String.raw`
+      <!-- VERSION 8.22 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
+        <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🔍 v8.22 - Recherche dans la Vitrine</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Une barre de recherche pour trouver les cartes à exposer.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.21 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-pink); padding-left: 12px;">
         <h3 style="color: var(--neon-pink); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">👤 v8.21 - Ton Profil</h3>
