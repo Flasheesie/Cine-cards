@@ -4,15 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ciné Cards</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05050a">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Ciné Cards">
 <!-- FIREBASE SDKS -->
 <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
 
-<link rel="stylesheet" href="css/base.css?v=8.19">
-<link rel="stylesheet" href="css/noel.css?v=8.19">
-<link rel="stylesheet" href="css/style.css?v=8.19">
-<link rel="stylesheet" href="css/menu.css?v=8.19">
-<link rel="stylesheet" href="css/mobile.css?v=8.19">
+<link rel="stylesheet" href="css/base.css?v=8.20">
+<link rel="stylesheet" href="css/noel.css?v=8.20">
+<link rel="stylesheet" href="css/style.css?v=8.20">
+<link rel="stylesheet" href="css/menu.css?v=8.20">
+<link rel="stylesheet" href="css/mobile.css?v=8.20">
 </head>
 <body>
 
@@ -406,7 +411,7 @@
 
 <div id="settings-overlay" class="overlay">
   <span class="overlay-close" onclick="closeSettingsModal()">×</span>
-  <div class="selector-modal" style="height: auto; max-width: 550px;">
+  <div class="selector-modal" style="height: auto; max-width: 550px; overflow-y: auto;">
     <div class="selector-header"><h2 style="font-family: 'Rajdhani'; color: var(--neon-blue); text-transform: uppercase; margin: 0;">⚙️ Paramètres</h2></div>
     <div style="display: flex; flex-direction: column; margin-top: 10px;">
       <label class="setting-row"><input type="checkbox" id="setting-skip-anim"> Mode Rapide : Pas d'animation, reste sur l'onglet Gestion</label>
@@ -424,6 +429,13 @@
       <label class="setting-row"><input type="radio" name="dateMode" value="auto" id="setting-date-auto"> Date automatique</label>
       <button onclick="saveSettings()" class="btn-submit" style="margin-top: 25px;">Enregistrer les modifications</button>
       <button onclick="logout()" class="btn-sync" style="margin-top: 15px; border-color:#ff4c4c; color:#ff4c4c;">Se Déconnecter de l'Arène</button>
+      <hr style="border-color: var(--glass-border); width: 100%; margin: 20px 0 12px;">
+      <div style="font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.6); text-align: center;">
+        <p style="color: var(--neon-pink); font-family: 'Rajdhani'; font-weight: bold; text-transform: uppercase; margin: 0 0 8px; font-size: 16px;">À propos</p>
+        <p style="margin: 0 0 8px;">Installer l'application : sur Android et PC, menu du navigateur puis « Installer » ; sur iPhone, dans Safari, « Partager » puis « Sur l'écran d'accueil ».</p>
+        <p style="margin: 0 0 8px;">Données et affiches : <a href="https://www.themoviedb.org" target="_blank" rel="noopener" style="color: var(--neon-blue);">TMDB</a>, OMDb et Wikidata. Plateformes : JustWatch.</p>
+        <p style="margin: 0;" lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -472,17 +484,17 @@
   </div>
 </div>
 
-<script src="js/changelog.js?v=8.19"></script>
-<script src="js/config.js?v=8.19"></script>
-<script src="js/sagas.js?v=8.19"></script>
-<script src="js/comptes.js?v=8.19"></script>
-<script src="js/interface.js?v=8.19"></script>
-<script src="js/noel.js?v=8.19"></script>
-<script src="js/wishlist.js?v=8.19"></script>
-<script src="js/ajout.js?v=8.19"></script>
-<script src="js/collection.js?v=8.19"></script>
-<script src="js/arcade.js?v=8.19"></script>
-<script src="js/radar.js?v=8.19"></script>
-<script src="js/mobile.js?v=8.19"></script>
+<script src="js/changelog.js?v=8.20"></script>
+<script src="js/config.js?v=8.20"></script>
+<script src="js/sagas.js?v=8.20"></script>
+<script src="js/comptes.js?v=8.20"></script>
+<script src="js/interface.js?v=8.20"></script>
+<script src="js/noel.js?v=8.20"></script>
+<script src="js/wishlist.js?v=8.20"></script>
+<script src="js/ajout.js?v=8.20"></script>
+<script src="js/collection.js?v=8.20"></script>
+<script src="js/arcade.js?v=8.20"></script>
+<script src="js/radar.js?v=8.20"></script>
+<script src="js/mobile.js?v=8.20"></script>
 </body>
 </html>

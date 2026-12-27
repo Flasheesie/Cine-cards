@@ -9,6 +9,8 @@
 | css/mobile.css | Confort et fluidité sur téléphone |
 | js/mobile.js | Comportements tactiles |
 | css/style.css | Le reste de l'apparence |
+| manifest.webmanifest, icons/ | Nom et icône de l'application installée |
+| sw.js | Application installable (réseau en premier) |
 | js/config.js | Clés et connexion Firebase |
 | js/sagas.js | Liste des sagas et univers |
 | js/comptes.js | Comptes, sauvegarde, admin, classement |

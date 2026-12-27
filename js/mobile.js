@@ -10,3 +10,6 @@ const overlayWatcher = new MutationObserver(() => {
   document.body.classList.toggle('overlay-open', !!document.querySelector('.overlay.show'));
 });
 document.querySelectorAll('.overlay').forEach(o => overlayWatcher.observe(o, { attributes: true, attributeFilter: ['class'] }));
+
+// Application installable
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
