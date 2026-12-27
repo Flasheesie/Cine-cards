@@ -6,7 +6,8 @@
 #profil-content .glass-panel > .btn-sync { margin-top: 14px; }
 .pf-head { display: flex; align-items: center; gap: 18px; }
 .pf-head h2 { margin: 0 0 8px; font-family: 'Rajdhani'; font-size: 30px; }
-.pf-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--neon-pink); background-color: var(--bg-radial-center); background-size: cover; background-position: center; }
+.pf-player { cursor: pointer; }
+.pf-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--neon-pink); background-color: var(--bg-radial-center); }
 .pf-big { width: 84px; height: 84px; font-size: 44px; }
 .pf-small { width: 42px; height: 42px; font-size: 22px; }
 .pf-avatars { display: flex; flex-wrap: wrap; gap: 8px; max-height: 210px; overflow-y: auto; }

@@ -8,17 +8,16 @@
   let online = false;                              // aucune écriture tant que le profil n'a pas été lu
   let friend = null;                               // { pseudo, movies, profile, missing }
   let request = 0;
+  let target = null;                               // joueur demandé depuis le classement
 
   const root = () => document.getElementById('profil-content');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const bg = url => `background-image: url('${esc(String(url || '').replace(/'/g, '%27'))}')`;
   const cleanProfile = p => ({
-    avatar: (p && typeof p.avatar === 'string' && p.avatar) || '🎬',
+    avatar: p && AVATARS.includes(p.avatar) ? p.avatar : '🎬',
     vitrine: p && Array.isArray(p.vitrine) ? p.vitrine.slice(0, MAX_VITRINE) : []
   });
-  const avatarHTML = (value, size) => /^https:/.test(value)
-    ? `<span class="pf-avatar pf-${size}" style="${bg(value)}"></span>`
-    : `<span class="pf-avatar pf-${size}">${esc(value)}</span>`;
+  const avatarHTML = (value, size) => `<span class="pf-avatar pf-${size}">${esc(value)}</span>`;
   const looseKey = m => `${normalize(m.title)}|${m.type}|${m.year || 'NA'}`;
 
   function statsHTML(movies) {
@@ -103,10 +102,8 @@
     const box = document.getElementById('pf-picker');
     box.hidden = false;
     if (kind === 'avatar') {
-      const posters = myMovies.slice(0, 60);
       box.innerHTML = `<h3>Choisis ton avatar</h3>
-        <div class="pf-avatars">${AVATARS.map(a => `<button data-act="set-avatar" data-value="${a}">${a}</button>`).join('')}</div>
-        ${posters.length ? `<p>Ou une affiche de ta collection :</p><div class="pf-avatars">${posters.map(m => `<button data-act="set-avatar" data-value="${esc(m.poster)}">${avatarHTML(String(m.poster), 'small')}</button>`).join('')}</div>` : ''}`;
+        <div class="pf-avatars">${AVATARS.map(a => `<button data-act="set-avatar" data-value="${a}">${a}</button>`).join('')}</div>`;
     } else {
       box.innerHTML = `<h3>Ma vitrine (${MAX_VITRINE} cartes maximum)</h3>
         <button class="btn-submit" data-act="close">Terminé</button>
@@ -162,6 +159,15 @@
       users = []; profile = cleanProfile(); online = false;
     }
     renderMine();
+    const wanted = users.find(u => u.pseudo === target && u.pseudo !== appSettings.pseudo);
+    target = null;
+    if (wanted) await openFriend(wanted);
+  };
+
+  window.openPlayerProfile = function(encodedPseudo) {
+    target = decodeURIComponent(encodedPseudo);
+    switchTab('profil');
+    window.scrollTo(0, 0);
   };
 
   async function openFriend(user) {
