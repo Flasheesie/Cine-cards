@@ -1,5 +1,13 @@
 // Journal des mises à jour : ajouter la nouvelle version tout en haut.
 document.getElementById('changelog-list').innerHTML = String.raw`
+      <!-- VERSION 8.22 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
+        <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🧹 v8.22 - Petit Ménage</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Section « À propos » simplifiée.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.21 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
         <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🎬 v8.21 - Crédit TMDB</h3>
@@ -10,9 +18,8 @@ document.getElementById('changelog-list').innerHTML = String.raw`
 
       <!-- VERSION 8.20 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-blue); padding-left: 12px;">
-        <h3 style="color: var(--neon-blue); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">📲 v8.20 - Ciné Cards s'Installe</h3>
+        <h3 style="color: var(--neon-blue); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">ℹ️ v8.20 - À Propos</h3>
         <ul style="margin: 0; padding-left: 18px;">
-          <li>Le site s'installe comme une application, sur téléphone et ordinateur.</li>
           <li>Nouvelle section « À propos » en bas des Paramètres.</li>
         </ul>
       </div>
