@@ -97,6 +97,7 @@
     if(tabName === 'vitrine') { renderPodiums(); checkArcadeAvailability(); updateHighScoresDisplay(); }
     if(tabName === 'classement') { loadGlobalLeaderboard(); }
     if(tabName === 'radar') { loadRadarData(false); }
+    if(tabName === 'profil') { loadProfile(); }
     if(document.body.classList.contains('theme-christmas')) { setTimeout(scanPhysicsColliders, 60); }
   }
 

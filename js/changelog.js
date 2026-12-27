@@ -1,5 +1,14 @@
 // Journal des mises à jour : ajouter la nouvelle version tout en haut.
 document.getElementById('changelog-list').innerHTML = String.raw`
+      <!-- VERSION 8.21 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-pink); padding-left: 12px;">
+        <h3 style="color: var(--neon-pink); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">👤 v8.21 - Ton Profil</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Choisis ton avatar et expose jusqu'à 6 cartes dans ta vitrine.</li>
+          <li>Retrouve tes chiffres, visite le profil de tes amies et ajoute à tes souhaits les cartes qui te manquent.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.20 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--neon-blue); padding-left: 12px;">
         <h3 style="color: var(--neon-blue); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">📲 v8.20 - Ciné Cards s'Installe</h3>
