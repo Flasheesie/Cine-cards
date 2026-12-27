@@ -651,6 +651,7 @@
 
   /* OVERLAYS CLASSEUR GÉNÉRIQUE & ÉPISODES */
   #collection-binder-overlay { background: rgba(0,0,0,0.9); }
+  #radar-incubator-overlay { z-index: 10000; } /* la fiche passe devant la liste du jour */
   #episode-manager-overlay { background: rgba(0,0,0,0.95); z-index: 10001; }
   .episodes-modal { background: var(--bg-dark); border: 1px solid var(--neon-pink); border-radius: 20px; width: 90%; max-width: 1000px; height: 80vh; display: flex; flex-direction: column; padding: 20px; box-shadow: 0 0 30px rgba(var(--neon-pink-rgb), 0.2); box-sizing: border-box; }
   .seasons-container { display: flex; gap: 20px; overflow-x: auto; flex-grow: 1; padding: 10px; min-height: 0; }
