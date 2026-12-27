@@ -11,6 +11,5 @@ const overlayWatcher = new MutationObserver(() => {
 });
 document.querySelectorAll('.overlay').forEach(o => overlayWatcher.observe(o, { attributes: true, attributeFilter: ['class'] }));
 
-// Retire l'ancien mode installable des appareils qui l'ont reçu
-if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.unregister()).catch(() => {});
-if (window.caches) caches.delete('cine-cards').catch(() => {});
+// Application installable
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
