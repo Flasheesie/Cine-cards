@@ -1,5 +1,13 @@
 // Journal des mises à jour : ajouter la nouvelle version tout en haut.
 document.getElementById('changelog-list').innerHTML = String.raw`
+      <!-- VERSION 8.26 -->
+      <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
+        <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🃏 v8.26 - Cartes du skin Noël</h3>
+        <ul style="margin: 0; padding-left: 18px;">
+          <li>Sur ordinateur, les cartes se retournent de nouveau au survol avec le skin de Noël.</li>
+        </ul>
+      </div>
+
       <!-- VERSION 8.25 -->
       <div style="margin-bottom: 25px; border-left: 3px solid var(--success); padding-left: 12px;">
         <h3 style="color: var(--success); font-family: 'Rajdhani'; margin: 0 0 4px 0; font-size: 18px;">🎨 v8.25 - Fin de l'événement de Noël</h3>
