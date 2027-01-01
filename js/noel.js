@@ -535,101 +535,14 @@
     renderChristmasModal();
   };
 
-  // Validation légitime de la quête (uniquement si les 20 films sont vraiment dans la collection)
-  window.unlockChristmasReward = function() {
-    const xmasFilms = detectChristmasMovies();
-    if (xmasFilms.length < 20) {
-      alert(`🎅 Il te manque encore ${20 - xmasFilms.length} film(s) de Noël visionné(s) dans ta collection pour valider la quête !`);
-      return;
-    }
-    if (!Array.isArray(appSettings.unlockedSkins)) appSettings.unlockedSkins = ['default'];
-    if (!appSettings.unlockedSkins.includes('christmas')) {
-      appSettings.unlockedSkins.push('christmas');
-    }
-    appSettings.activeSkin = 'christmas';
-    applyActiveSkin();
-    saveDataLocalOnly();
-    scheduleCloudSync();
-    renderChristmasModal();
-    alert("🎄 Félicitations ! Quête validée à 100% ! Le Skin Magie de Noël est débloqué et équipé !");
-  };
-
-  // Pass Admin : débloque l'aperçu/équipement dans le vestiaire SANS marquer la quête comme terminée
-  window.toggleAdminBypassChristmas = function() {
-    if (appSettings.pseudo !== "Mr. Bonnet") return;
-    if (!Array.isArray(appSettings.adminBypassSkins)) appSettings.adminBypassSkins = [];
-
-    const idx = appSettings.adminBypassSkins.indexOf('christmas');
-    if (idx === -1) {
-      appSettings.adminBypassSkins.push('christmas');
-      appSettings.activeSkin = 'christmas';
-    } else {
-      appSettings.adminBypassSkins.splice(idx, 1);
-      if (appSettings.activeSkin === 'christmas' && !(appSettings.unlockedSkins || []).includes('christmas')) {
-        appSettings.activeSkin = 'default';
-      }
-    }
-    applyActiveSkin();
-    saveDataLocalOnly();
-    scheduleCloudSync();
-    renderChristmasModal();
-  };
-
   function renderChristmasModal() {
     const body = document.getElementById('christmas-modal-body');
     if (!body) return;
 
-    const xmasFilms = detectChristmasMovies();
-    const count = xmasFilms.length;
-    const target = 20;
-    const pct = Math.min(Math.round((count / target) * 100), 100);
-    const isQuestCompleted = (appSettings.unlockedSkins || []).includes('christmas');
-    const isAdmin = appSettings.pseudo === "Mr. Bonnet";
-    const hasAdminTestPass = isAdmin && (appSettings.adminBypassSkins || []).includes('christmas');
-    const canEquipXmas = isQuestCompleted || hasAdminTestPass;
-
-    const chipsHtml = xmasFilms.length > 0
-      ? xmasFilms.map(m => `<span class="xmas-movie-chip">🎬 ${m.title} (${m.year})</span>`).join('')
-      : `<span style="color:#888; font-size:12px;">Aucun film de Noël détecté pour le moment.</span>`;
-
-    const scanStatusText = `✔ Détection automatique active (Analyse du titre & du synopsis)`;
+    const canEquipXmas = canUseSkin('christmas');
 
     body.innerHTML = `
-      <div class="xmas-progress-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-          <strong style="color:var(--gold); font-family:'Rajdhani'; font-size:19px;">🎁 Quête : 20 Films de Noël Visionnés</strong>
-          <span style="color:${isQuestCompleted ? 'var(--success)' : 'var(--gold)'}; font-weight:bold; font-size:15px;">
-            ${count} / ${target} (${pct}%) ${isQuestCompleted ? '• ✔ Quête Validée' : '• En cours'}
-          </span>
-        </div>
-        <div class="progress-bar-bg" style="height:12px; margin-bottom:10px;">
-          <div class="progress-bar-fill" style="width:${pct}%; background: linear-gradient(90deg, #ff2a55, #ffd700, #00ff88);"></div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span id="xmas-tmdb-scan-status" style="font-size:11px; color:var(--neon-blue);">${scanStatusText}</span>
-        </div>
-        <div style="max-height:125px; overflow-y:auto; padding:6px; background:rgba(0,0,0,0.35); border-radius:8px; margin-bottom:10px;">
-          ${chipsHtml}
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          ${!isQuestCompleted
-            ? `<button class="btn-submit" style="margin:0; flex:1; background:linear-gradient(90deg, #ff2a55, #00c853);" onclick="unlockChristmasReward()">🔍 Vérifier & Valider la Quête (${count}/${target})</button>`
-            : `<div style="color:var(--success); font-weight:bold; font-size:13px;">✔ Quête terminée ! Récompense débloquée définitivement.</div>`
-          }
-          ${isAdmin
-            ? `<button class="btn-sync" style="margin:0; border-color:${hasAdminTestPass ? 'var(--gold)' : 'var(--danger)'}; color:${hasAdminTestPass ? 'var(--gold)' : 'var(--danger)'}; font-size:12px; padding:10px 14px;" onclick="toggleAdminBypassChristmas()" title="Active ou désactive l'accès test au skin sans valider la quête">
-                ${hasAdminTestPass ? '🛡️ Pass Admin Test : ACTIF (Désactiver)' : '🛡️ Pass Admin : Tester le Skin'}
-              </button>`
-            : ''
-          }
-        </div>
-        ${hasAdminTestPass && !isQuestCompleted
-          ? `<div style="margin-top:8px; font-size:11px; color:var(--gold);">ℹ️ Mode Aperçu Admin actif : tu peux équiper le skin librement tout en continuant ta quête (${count}/20).</div>`
-          : ''
-        }
-      </div>
-
-      <h3 style="color:var(--neon-blue); font-family:'Rajdhani'; text-transform:uppercase; margin:0 0 10px 0; font-size:20px;">🎨 Menu Permanent des Skins</h3>
+      <div style="font-size:12px; color:#888; margin-bottom:10px;">🎄 L'événement de Noël est terminé.</div>
 
       <div class="skin-card ${appSettings.activeSkin === 'default' ? 'active-skin' : ''}">
         <div>
@@ -648,9 +561,9 @@
           <div style="font-size:12px; color:#aaa;">Guirlande lumineuse, aurore boréale, traîneau du Père Noël, neige dorée & givre.</div>
         </div>
         ${!canEquipXmas
-          ? `<span style="color:#888; font-size:12px;">🔒 Verrouillé (${count}/${target})</span>`
+          ? `<span style="color:#888; font-size:12px;">🔒 Verrouillé</span>`
           : (appSettings.activeSkin === 'christmas'
-              ? `<span style="color:var(--gold); font-weight:bold; font-size:12px;">✔ Équipé ${!isQuestCompleted ? '(Test Admin)' : ''}</span>`
+              ? `<span style="color:var(--gold); font-weight:bold; font-size:12px;">✔ Équipé</span>`
               : `<button class="btn-sync" style="margin:0; padding:6px 14px; font-size:12px; border-color:var(--gold); color:var(--gold);" onclick="equipSkin('christmas')">Équiper</button>`
             )
         }

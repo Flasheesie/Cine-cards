@@ -419,16 +419,10 @@
       if (!Array.isArray(appSettings.unlockedSkins)) appSettings.unlockedSkins = ['default'];
       if (!Array.isArray(appSettings.adminBypassSkins)) appSettings.adminBypassSkins = [];
 
-      // Correction automatique si l'admin avait précédemment utilisé le bypass :
-      // la quête reste non validée tant que les 20 films ne sont pas réellement atteints !
-      if (appSettings.pseudo === "Mr. Bonnet") {
-        const realXmasCount = detectChristmasMovies().length;
-        if (realXmasCount < 20 && appSettings.unlockedSkins.includes('christmas')) {
-          appSettings.unlockedSkins = appSettings.unlockedSkins.filter(s => s !== 'christmas');
-          if (!appSettings.adminBypassSkins.includes('christmas')) {
-            appSettings.adminBypassSkins.push('christmas');
-          }
-        }
+      // Cadeau de clôture de l'événement de Noël
+      if (['mrbonnet', 'clementthetryharder'].includes(normalize(appSettings.pseudo)) && !appSettings.unlockedSkins.includes('christmas')) {
+        appSettings.unlockedSkins.push('christmas');
+        if (cloudReady) scheduleCloudSync();
       }
 
       const adminBtn = document.getElementById('admin-dash-btn');
